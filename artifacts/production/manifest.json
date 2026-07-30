@@ -18,7 +18,7 @@
   },
   "code_version": {
     "scheme": "sha256-source-tree-v1",
-    "sha256": "ebc69f3c204110324be76b5f94385719b6e2bb18d4abba90c050b279b0a8a76c"
+    "sha256": "c553b74beb911e480bd262b25a569293a0ce3417b3077061bfa48da7f0dc12fb"
   },
   "data_manifest_sha256": "0b966f136fbe9bf3ce9dafe200adf8767d04164485c65baf0255bf922daeae20",
   "evaluation": {
@@ -39,7 +39,7 @@
     "matcher/matcher.joblib": "88424c9f00b685fa08b15a98e8f3795de5c1bc39378ee18d24841c286969ad14",
     "model_signature.json": "d8280d208e540038ffd81cccc228868b4e296af7cb9d9734c6f5349dfddb7bc3"
   },
-  "manifest_checksum": "a287d42a125cb65ffceee72503adb016ab032163315bf618416c5afe82c8022f",
+  "manifest_checksum": "9247e21f3f1965e57e5e020c2cd17575e852c06dafe215e766576eea50112980",
   "matcher": {
     "experiment": "e1-tfidf-lr-v1",
     "path": "matcher/matcher.joblib",

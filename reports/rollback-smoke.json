@@ -2,18 +2,18 @@
   "executed_at": "2026-07-31",
   "from_image": {
     "tag": "feedguard:v1.0.0",
-    "digest": "sha256:5dacdcaae90341da3cc4ae7ddf290983eb7e6be9a5464e501af238bb312f0fbb"
+    "digest": "sha256:7f9d40c1bec837f87ea2d0a98b295131305b13345fadf949f6de6d5724ecba42"
   },
   "to_image": {
     "tag": "feedguard:v0.9.0",
-    "digest": "sha256:ea8788d8bc0efe36ca7519f4297c4678beb20318b75aff03a52e9682b9b60f47",
+    "digest": "sha256:b324216335d52b344ee05c5d46a6ef5ac1c021a07530744c9bf3b4f5c8527a3e",
     "oci_version": "v0.9.0",
     "runtime_user": "feedguard"
   },
   "shared_volume_verification": {
     "ready_mode": "FULL",
     "container_health": "healthy",
-    "persisted_scan_id": "ba3b8f5a-602c-441f-b5e9-bd6860c71f57",
+    "persisted_scan_id": "988b5824-de3f-4d0f-9902-a5c55f71938d",
     "persisted_product_brand": "Sony",
     "persisted_product_revision": 2,
     "persisted_patch_status": "VERIFIED",

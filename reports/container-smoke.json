@@ -2,8 +2,9 @@
   "executed_at": "2026-07-31",
   "image": {
     "tag": "feedguard:v1.0.0",
-    "digest": "sha256:5dacdcaae90341da3cc4ae7ddf290983eb7e6be9a5464e501af238bb312f0fbb",
-    "size_bytes": 175641233,
+    "digest": "sha256:7f9d40c1bec837f87ea2d0a98b295131305b13345fadf949f6de6d5724ecba42",
+    "size_bytes": 175642745,
+    "source_tree_sha256": "c553b74beb911e480bd262b25a569293a0ce3417b3077061bfa48da7f0dc12fb",
     "oci_version": "v1.0.0",
     "runtime_user": "feedguard",
     "torch_installed": false
@@ -17,10 +18,10 @@
     "sqlite_busy_timeout_ms": 5000
   },
   "workflow": {
-    "scan_id": "ba3b8f5a-602c-441f-b5e9-bd6860c71f57",
+    "scan_id": "988b5824-de3f-4d0f-9902-a5c55f71938d",
     "model_available": true,
     "findings": 1,
-    "patch_id": "4e2e6125-da28-478e-b27b-6e49d7b8e100",
+    "patch_id": "ed2ba00f-35ac-43be-9eba-48365a9b00f4",
     "patch_field": "brand",
     "approval_status": "APPROVED",
     "apply_status": "VERIFIED",
