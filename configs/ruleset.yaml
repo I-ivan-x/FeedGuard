@@ -1,0 +1,19 @@
+version: ruleset-v1
+brand:
+  writable: true
+  evidence_source: exact_master_record
+gtin:
+  writable: false
+  supported_lengths: [8, 12, 13, 14]
+price:
+  writable: false
+  supported_currencies: [USD, EUR, GBP, CNY, JPY]
+availability:
+  writable: false
+  supported_values:
+    - in_stock
+    - out_of_stock
+    - preorder
+    - backorder
+unknown_attributes:
+  behavior: unsupported_finding

@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-07-31",
+  "status": "ready_for_m0",
+  "environment": {
+    "name": "pytorch_env",
+    "python_executable": "C:\\Users\\LEGION\\.conda\\envs\\pytorch_env\\python.exe",
+    "python": "3.11.14"
+  },
+  "hardware": {
+    "os": "Windows 11 10.0.22631",
+    "cpu": "AMD Ryzen 5 5600H",
+    "ram_gb": 15.9,
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_vram_gb": 4,
+    "nvidia_driver": "566.03",
+    "workspace_free_disk_gb_approx": 70
+  },
+  "gpu_stack": {
+    "torch": "2.5.1+cu121",
+    "torchvision": "0.20.1+cu121",
+    "torchaudio": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "cuda_available": true,
+    "gpu_matmul_smoke": "passed"
+  },
+  "ml_stack": {
+    "sentence-transformers": "5.3.0",
+    "transformers": "4.57.1",
+    "accelerate": "1.11.0",
+    "datasets": "4.8.5",
+    "scikit-learn": "1.7.1",
+    "pandas": "2.3.3",
+    "pyarrow": "23.0.1",
+    "mlflow": "3.14.0"
+  },
+  "service_stack": {
+    "fastapi": "0.141.1",
+    "uvicorn": "0.52.0",
+    "sqlalchemy": "2.0.51",
+    "structlog": "26.1.0",
+    "rapidfuzz": "3.14.5",
+    "prometheus-client": "0.24.1"
+  },
+  "quality_stack": {
+    "pytest": "9.1.1",
+    "pytest-cov": "7.1.0",
+    "pytest-asyncio": "1.4.0",
+    "ruff": "0.16.0",
+    "mypy": "1.20.2",
+    "types-PyYAML": "6.0.12.20260724"
+  },
+  "runtime": {
+    "docker_desktop": "29.4.1",
+    "docker_compose": "v5.1.3",
+    "docker_linux_hello_world": "passed",
+    "wsl": "WSL 2 + Ubuntu"
+  },
+  "checks": {
+    "pip_check": "passed",
+    "cross_encoder_import": "passed",
+    "mlflow_signature_import": "passed",
+    "service_imports": "passed",
+    "tool_cli_smoke": "passed"
+  },
+  "intentionally_not_installed": [
+    "CUDA Toolkit",
+    "cuDNN SDK",
+    "Visual Studio C++ Build Tools",
+    "NVIDIA Container Toolkit",
+    "Node.js",
+    "Java",
+    "Make",
+    "GitHub CLI",
+    "uv",
+    "PostgreSQL",
+    "Redis",
+    "Kafka",
+    "Airflow",
+    "Kubernetes"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "mlflow_signature": {
+    "inputs": "[{\"type\": \"string\", \"name\": \"title_left\", \"required\": true}, {\"type\": \"string\", \"name\": \"description_left\", \"required\": true}, {\"type\": \"string\", \"name\": \"brand_left\", \"required\": true}, {\"type\": \"double\", \"name\": \"price_left\", \"required\": true}, {\"type\": \"string\", \"name\": \"priceCurrency_left\", \"required\": true}, {\"type\": \"string\", \"name\": \"title_right\", \"required\": true}, {\"type\": \"string\", \"name\": \"description_right\", \"required\": true}, {\"type\": \"string\", \"name\": \"brand_right\", \"required\": true}, {\"type\": \"double\", \"name\": \"price_right\", \"required\": true}, {\"type\": \"string\", \"name\": \"priceCurrency_right\", \"required\": true}]",
+    "outputs": "[{\"type\": \"double\", \"name\": \"calibrated_match_score\", \"required\": true}]",
+    "params": null
+  },
+  "input_example": {
+    "title_left": "Sony WH1000XM5 wireless headphones",
+    "description_left": "Bluetooth over-ear noise cancelling headphones",
+    "brand_left": "Sony",
+    "price_left": 349.99,
+    "priceCurrency_left": "USD",
+    "title_right": "Sony WH-1000XM5 Noise Cancelling Headphones",
+    "description_right": "Wireless Bluetooth over-ear headphones",
+    "brand_right": "Sony",
+    "price_right": 349.99,
+    "priceCurrency_right": "USD"
+  },
+  "score_semantics": {
+    "name": "calibrated_match_score",
+    "range": [
+      0.0,
+      1.0
+    ],
+    "calibration_profiles": {
+      "match_prevalence_1pct_v1": 0.01,
+      "match_prevalence_5pct_v1": 0.05,
+      "match_prevalence_10pct_v1": 0.1
+    }
+  }
+}

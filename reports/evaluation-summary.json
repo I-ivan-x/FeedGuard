@@ -1,0 +1,14 @@
+{
+  "matcher_version": "e1-tfidf-lr-v1",
+  "profile": "match_prevalence_10pct_v1",
+  "threshold": 0.8915163052762597,
+  "unseen_rows": 4500,
+  "unseen_pr_auc": 0.370168575401812,
+  "threshold_candidate_rows": 5560,
+  "threshold_selected_pairs": 4,
+  "charts": [
+    "reliability-e1.png",
+    "precision-coverage-e1.png"
+  ],
+  "error_analysis": "e1-error-analysis.json"
+}

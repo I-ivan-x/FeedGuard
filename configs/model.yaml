@@ -1,0 +1,19 @@
+bundle_schema_version: 1
+production_profile: match_prevalence_10pct_v1
+blocking:
+  version: b0-tfidf-char3-5-v1
+  analyzer: char
+  ngram_range: [3, 5]
+  top_k: 20
+  norm: l2
+matcher:
+  preferred: e2-minilm-lr-v1
+  fallback: e1-tfidf-lr-v1
+thresholds:
+  match_prevalence_1pct_v1: 0.95
+  match_prevalence_5pct_v1: 0.92
+  match_prevalence_10pct_v1: 0.90
+limits:
+  catalog_size: 5000
+  batch_size: 100
+  scan_p95_seconds: 5.0

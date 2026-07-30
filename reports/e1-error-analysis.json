@@ -1,0 +1,155 @@
+{
+  "profile": "match_prevalence_10pct_v1",
+  "threshold": 0.8915163052762597,
+  "unseen": {
+    "false_positives": [
+      {
+        "cluster_id_left": 6272148,
+        "is_hard_negative": true,
+        "score": 0.9018456722535056
+      },
+      {
+        "cluster_id_left": 5101831,
+        "is_hard_negative": true,
+        "score": 0.9012681281957359
+      },
+      {
+        "cluster_id_left": 1944045,
+        "is_hard_negative": true,
+        "score": 0.9007987167507838
+      },
+      {
+        "cluster_id_left": 3805342,
+        "is_hard_negative": true,
+        "score": 0.9006818806266955
+      },
+      {
+        "cluster_id_left": 1944045,
+        "is_hard_negative": true,
+        "score": 0.9006249323549708
+      },
+      {
+        "cluster_id_left": 1064029,
+        "is_hard_negative": true,
+        "score": 0.8976541299920492
+      },
+      {
+        "cluster_id_left": 2385295,
+        "is_hard_negative": true,
+        "score": 0.8973459186873994
+      },
+      {
+        "cluster_id_left": 4071830,
+        "is_hard_negative": true,
+        "score": 0.8961788631046843
+      },
+      {
+        "cluster_id_left": 461394,
+        "is_hard_negative": true,
+        "score": 0.891754924965259
+      },
+      {
+        "cluster_id_left": 2307011,
+        "is_hard_negative": true,
+        "score": 0.8917044851341493
+      }
+    ],
+    "highest_scoring_false_negatives": [
+      {
+        "cluster_id_left": 2344523,
+        "is_hard_negative": false,
+        "score": 0.8910720894364893
+      },
+      {
+        "cluster_id_left": 6747608,
+        "is_hard_negative": false,
+        "score": 0.8906126587394781
+      },
+      {
+        "cluster_id_left": 575451,
+        "is_hard_negative": false,
+        "score": 0.8901395639496297
+      },
+      {
+        "cluster_id_left": 3930232,
+        "is_hard_negative": false,
+        "score": 0.8896114592142637
+      },
+      {
+        "cluster_id_left": 2917115,
+        "is_hard_negative": false,
+        "score": 0.8895019746819628
+      },
+      {
+        "cluster_id_left": 2071103,
+        "is_hard_negative": false,
+        "score": 0.8887299062343447
+      },
+      {
+        "cluster_id_left": 39921948,
+        "is_hard_negative": false,
+        "score": 0.8877811048323286
+      },
+      {
+        "cluster_id_left": 197927,
+        "is_hard_negative": false,
+        "score": 0.8876773864073443
+      },
+      {
+        "cluster_id_left": 29785216,
+        "is_hard_negative": false,
+        "score": 0.8876440361193828
+      },
+      {
+        "cluster_id_left": 270174,
+        "is_hard_negative": false,
+        "score": 0.8876182895609009
+      }
+    ]
+  },
+  "candidate_threshold_slice": {
+    "false_positives": [],
+    "highest_scoring_false_negatives": [
+      {
+        "cluster_id_left": "393711",
+        "score": 0.8889785112406148
+      },
+      {
+        "cluster_id_left": "75956",
+        "score": 0.8774013951679245
+      },
+      {
+        "cluster_id_left": "2492031",
+        "score": 0.8595400842127686
+      },
+      {
+        "cluster_id_left": "4325250",
+        "score": 0.8560722496716441
+      },
+      {
+        "cluster_id_left": "1208546",
+        "score": 0.8545185101739817
+      },
+      {
+        "cluster_id_left": "114602",
+        "score": 0.8227416299197524
+      },
+      {
+        "cluster_id_left": "973707",
+        "score": 0.8197231345094699
+      },
+      {
+        "cluster_id_left": "836466",
+        "score": 0.7771597046838968
+      },
+      {
+        "cluster_id_left": "704991",
+        "score": 0.7551991218121301
+      },
+      {
+        "cluster_id_left": "2833952",
+        "score": 0.7332444004206848
+      }
+    ]
+  }
+}

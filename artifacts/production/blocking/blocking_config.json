@@ -1,0 +1,7 @@
+{
+  "version": "b0-tfidf-char3-5-v1",
+  "analyzer": "char",
+  "ngram_min": 3,
+  "ngram_max": 5,
+  "top_k": 20
+}

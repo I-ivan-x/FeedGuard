@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feedguard"
+version = "0.1.0"
+description = "A small, safety-focused ML system for product feed quality."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = {text = "MIT"}
+authors = [{name = "FeedGuard contributors"}]
+dependencies = [
+  "fastapi==0.141.1",
+  "uvicorn==0.52.0",
+  "pydantic>=2.11,<3",
+  "PyYAML>=6.0,<7",
+  "SQLAlchemy==2.0.51",
+  "structlog==26.1.0",
+  "prometheus-client==0.24.1",
+  "numpy>=1.26,<3",
+  "scipy>=1.12,<2",
+  "pandas==2.3.3",
+  "pyarrow==23.0.1",
+  "scikit-learn==1.7.1",
+  "joblib>=1.4,<2",
+  "rapidfuzz==3.14.5",
+  "httpx>=0.27,<1",
+]
+
+[project.optional-dependencies]
+ml = [
+  "torch==2.5.1",
+  "sentence-transformers==5.3.0",
+  "transformers==4.57.1",
+  "accelerate==1.11.0",
+  "datasets==4.8.5",
+  "mlflow==3.14.0",
+  "matplotlib==3.10.7",
+]
+dev = [
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "pytest-asyncio==1.4.0",
+  "ruff==0.16.0",
+  "mypy==1.20.2",
+  "types-PyYAML==6.0.12.20260724",
+]
+
+[project.scripts]
+feedguard = "feedguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+markers = [
+  "integration: tests that use persistence or API boundaries",
+  "safety: tests for invariants and fail-closed behavior",
+  "e2e: end-to-end acceptance scenarios",
+  "slow: tests excluded from the default fast loop",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["feedguard"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = [
+  "joblib.*",
+  "prometheus_client.*",
+  "pandas.*",
+  "rapidfuzz.*",
+  "scipy.*",
+  "sklearn.*",
+  "sentence_transformers.*",
+  "mlflow.*",
+]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["feedguard"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 75

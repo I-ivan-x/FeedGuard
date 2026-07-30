@@ -1,0 +1,6 @@
+{
+  "blocking_config.json": "1f7b91a00e3787c32e9c554ccbe6463189bf174deca610fe41093e0c4f6906d0",
+  "catalog_matrix.joblib": "e4f74ca6925e5e38899a6ebe428dba978db73f6e12a655e2b440eb6542de5a65",
+  "catalog_records.json": "dbd418c4e1ed951eeae801a8064ac6f3de8566ee31e7b28b1bf19ab3ee442a8f",
+  "vectorizer.joblib": "48fe119e8a8452a2acdc8ca5a59ba72d9e9acece9ce1fc4363850916b4531cf9"
+}

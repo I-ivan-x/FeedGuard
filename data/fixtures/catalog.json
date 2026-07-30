@@ -1,0 +1,10 @@
+[
+  {"id":"cat-sony-wh1000xm5","cluster_id":"sony-wh1000xm5","title":"Sony WH-1000XM5 Wireless Noise Cancelling Headphones Black","brand":"Sony","description":"Bluetooth over-ear headphones","price":"399.99","priceCurrency":"USD"},
+  {"id":"cat-sony-wh1000xm4","cluster_id":"sony-wh1000xm4","title":"Sony WH-1000XM4 Wireless Noise Cancelling Headphones Black","brand":"Sony","description":"Bluetooth over-ear headphones","price":"349.99","priceCurrency":"USD"},
+  {"id":"cat-samsung-980-1tb","cluster_id":"samsung-980-1tb","title":"Samsung 980 PRO 1TB PCIe 4.0 NVMe M.2 SSD","brand":"Samsung","description":"Internal solid state drive","price":"99.99","priceCurrency":"USD"},
+  {"id":"cat-samsung-980-2tb","cluster_id":"samsung-980-2tb","title":"Samsung 980 PRO 2TB PCIe 4.0 NVMe M.2 SSD","brand":"Samsung","description":"Internal solid state drive","price":"169.99","priceCurrency":"USD"},
+  {"id":"cat-logitech-mxkeys","cluster_id":"logitech-mxkeys","title":"Logitech MX Keys S Wireless Keyboard Graphite","brand":"Logitech","description":"Full size low profile keyboard","price":"109.99","priceCurrency":"USD"},
+  {"id":"cat-logitech-mxmini","cluster_id":"logitech-mxmini","title":"Logitech MX Keys Mini Wireless Keyboard Graphite","brand":"Logitech","description":"Compact low profile keyboard","price":"99.99","priceCurrency":"USD"},
+  {"id":"cat-apple-airpods-pro2","cluster_id":"apple-airpods-pro2","title":"Apple AirPods Pro 2nd Generation USB-C","brand":"Apple","description":"Wireless earbuds with active noise cancellation","price":"249.00","priceCurrency":"USD"},
+  {"id":"cat-anker-q45","cluster_id":"anker-q45","title":"Soundcore by Anker Space Q45 Headphones","brand":"Anker","description":"Adaptive noise cancelling headphones","price":"149.99","priceCurrency":"USD"}
+]

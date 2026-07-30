@@ -1,0 +1,22 @@
+[
+  {"offer_id":"offer-001","source_product_id":"src-001","title":"Sony WH-1000XM5 Wireless Noise Cancelling Headphones Black","description":"Bluetooth over-ear headphones","brand":"Sony","price":{"value":"399.99","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-002","source_product_id":"src-002","title":"Sony WH1000XM4 Noise Canceling Wireless Headset","brand":"Sony","price":{"value":"347.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-003","source_product_id":"src-003","title":"Samsung 980 Pro NVMe SSD 1 TB M2","brand":"Samsung","price":{"value":"101.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-004","source_product_id":"src-004","title":"Samsung 980 Pro NVMe SSD 2 TB M2","brand":"Samsung","price":{"value":"171.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-005","source_product_id":"src-005","title":"Logitech MX Keys S Advanced Wireless Keyboard","brand":"Logitech","price":{"value":"108.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-006","source_product_id":"src-006","title":"Logitech MX Keys Mini Compact Keyboard","brand":"Logitech","price":{"value":"98.00","currency":"USD"},"availability":"preorder"},
+  {"offer_id":"offer-007","source_product_id":"src-007","title":"AirPods Pro Second Gen USB C Apple","brand":"Apple","price":{"value":"245.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-008","source_product_id":"src-008","title":"Anker Soundcore Space Q45 Wireless Headphones","brand":"Anker","price":{"value":"145.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-009","source_product_id":"src-missing-brand-sony","title":"Sony WH-1000XM5 Wireless Headphones","brand":null,"price":{"value":"399.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-010","source_product_id":"src-manufacturer-only","title":"Samsung 980 PRO 1TB SSD","brand":null,"price":{"value":"99.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-011","source_product_id":"src-missing-brand-logitech","title":"MX Keys S Wireless Keyboard","brand":null,"price":{"value":"109.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-012","source_product_id":"src-012","title":"Generic USB Cable","brand":"Generic","gtin":"12345678","price":{"value":"9.99","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-013","source_product_id":"src-013","title":"USB-C Charger","brand":"Generic","gtin":"12345","price":{"value":"19.99","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-014","source_product_id":"src-014","title":"Wireless Mouse","brand":"Generic","price":{"value":"-1.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-015","source_product_id":"src-015","title":"Mechanical Keyboard","brand":"Generic","price":{"value":"50.00","currency":"ZZZ"},"availability":"in_stock"},
+  {"offer_id":"offer-016","source_product_id":"src-016","title":"Laptop Stand","brand":"Generic","price":{"value":"30.00","currency":"USD"},"availability":"available"},
+  {"offer_id":"offer-017","source_product_id":"src-017","title":"Web Camera 1080p","brand":"Generic","price":{"value":"40.00","currency":"USD"},"availability":"out_of_stock","additional_attributes":{"merchant_secret_rank":"high"}},
+  {"offer_id":"offer-018","source_product_id":"src-018","title":"Completely Unrelated Kitchen Timer","brand":"TimerCo","price":{"value":"12.00","currency":"USD"},"availability":"in_stock"},
+  {"offer_id":"offer-019","source_product_id":"src-019","title":"Samsung 980 PRO 1TB PCIe 4 NVMe","brand":"Samsung","price":{"value":"100.00","currency":"USD"},"availability":"backorder"},
+  {"offer_id":"offer-020","source_product_id":"src-020","title":"Sony WH-1000XM5 Carrying Case Only","brand":"CaseCo","price":{"value":"20.00","currency":"USD"},"availability":"in_stock"}
+]

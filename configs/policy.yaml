@@ -1,0 +1,36 @@
+version: policy-v1
+default_dry_run: true
+batch_limit: 100
+roles:
+  operator:
+    - scan
+    - approve
+    - apply
+  admin:
+    - scan
+    - approve
+    - apply
+    - rollback
+write_policy:
+  allowed_fields:
+    - brand
+  permanently_denied_fields:
+    - gtin
+    - price
+    - availability
+  permanently_denied_operations:
+    - merge
+    - delete
+    - catalog_update
+patch_transitions:
+  PROPOSED:
+    - APPROVED
+  APPROVED:
+    - APPLIED
+  APPLIED:
+    - VERIFIED
+    - VERIFICATION_FAILED
+  VERIFICATION_FAILED:
+    - ROLLED_BACK
+  VERIFIED: []
+  ROLLED_BACK: []

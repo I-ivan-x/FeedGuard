@@ -1,0 +1,17 @@
+{
+  "version": "pair-features-v1",
+  "columns": [
+    "title_char_cosine",
+    "description_char_cosine",
+    "title_token_jaccard",
+    "title_fuzzy_ratio",
+    "brand_exact",
+    "brand_unknown",
+    "brand_conflict",
+    "model_token_jaccard",
+    "price_relative_difference",
+    "currency_exact",
+    "missing_fraction"
+  ],
+  "dtype": "float32"
+}

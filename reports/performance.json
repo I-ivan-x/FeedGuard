@@ -1,0 +1,14 @@
+{
+  "catalog_size": 5000,
+  "batch_size": 100,
+  "concurrency": 1,
+  "warmup_runs": 3,
+  "measured_runs": 30,
+  "hardware": "FeedGuard development CPU",
+  "p50_seconds": 1.987514550000924,
+  "p95_seconds": 2.095553099999961,
+  "maximum_seconds": 2.1185151000026963,
+  "target_p95_seconds": 5.0,
+  "passed": true,
+  "fixture": "synthetic scalability fixture; no ML quality claim"
+}

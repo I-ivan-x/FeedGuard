@@ -1,0 +1,29 @@
+services:
+  feedguard:
+    image: feedguard:v1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      FEEDGUARD_DB_URL: sqlite:////data/feedguard.db
+      FEEDGUARD_BUNDLE_PATH: /app/artifacts/production
+      FEEDGUARD_OPERATOR_KEY: ${FEEDGUARD_OPERATOR_KEY:-dev-operator-key}
+      FEEDGUARD_ADMIN_KEY: ${FEEDGUARD_ADMIN_KEY:-dev-admin-key}
+    volumes:
+      - feedguard-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)); raise SystemExit(0 if d.get('status') == 'ready' else 1)"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  feedguard-data:

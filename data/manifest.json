@@ -1,0 +1,120 @@
+{
+  "blocking": {
+    "checksums": {
+      "blocking_config.json": "1f7b91a00e3787c32e9c554ccbe6463189bf174deca610fe41093e0c4f6906d0",
+      "catalog_matrix.joblib": "f189bdec6c7978c312338ca5b2593f0cf92281239f86dd43cf3bcaf1013ec85e",
+      "catalog_records.json": "fed53bcb823ea06d79786b7d98275982c31c66240b9f194387873f34479f405a",
+      "vectorizer.joblib": "62e9e1236ca1443a7225ac56bc855955448bc06e86534cdbf7e3fe01a8a1cac8"
+    },
+    "metrics": {
+      "all_queries": 556,
+      "eligible_queries": 56,
+      "recall_at_20": 1.0,
+      "recall_at_5": 1.0
+    },
+    "version": "b0-tfidf-char3-5-v1"
+  },
+  "calibration_profiles": {
+    "match_prevalence_10pct_v1": {
+      "method": "reference_sampling",
+      "target_prevalence": 0.1
+    },
+    "match_prevalence_1pct_v1": {
+      "method": "prior_probability_reweighting",
+      "target_prevalence": 0.01
+    },
+    "match_prevalence_5pct_v1": {
+      "method": "prior_probability_reweighting",
+      "target_prevalence": 0.05
+    }
+  },
+  "dataset": "WDC Products 80% corner-cases / medium development",
+  "official_splits_preserved": true,
+  "outputs": {
+    "blocking_candidates.parquet": {
+      "rows": 11120,
+      "sha256": "36407811eba41dfa35f90a5346934e38ec1972ef29448a3144573014e742479b",
+      "source_split": "frozen_b0_top20_candidates"
+    },
+    "blocking_queries.parquet": {
+      "rows": 556,
+      "sha256": "b73b4d0a3e469106c40b3929919342193bc3da015b236f70946c4276fe134ad5",
+      "source_split": "additional_validation_reference_10pct"
+    },
+    "catalog.parquet": {
+      "rows": 500,
+      "sha256": "8d2f5eb51939f9bfbae4aed44f8a4bfdc8906cef231b43641f1e588ee384fcbe",
+      "source_split": "train_anchor_per_cluster"
+    },
+    "multi_additional_validation.parquet": {
+      "rows": 1000,
+      "sha256": "d5ef886506b0fc04887cc159ca633b9301b95032afabeb3a89511871247c042d",
+      "source_split": "additional_validation_100un_medium"
+    },
+    "multi_test_seen.parquet": {
+      "rows": 1000,
+      "sha256": "3ae923904614b7e3e0ee5b63fa69f789b5502e71cab8c6afb1c30f340e06fa5d",
+      "source_split": "test_seen"
+    },
+    "multi_test_unseen.parquet": {
+      "rows": 1000,
+      "sha256": "77ccc48afd33f55d33666a4e83f4ddf1975c49f8b8a44fb2d77c0dbe1449ae93",
+      "source_split": "test_unseen"
+    },
+    "multi_train.parquet": {
+      "rows": 1500,
+      "sha256": "3ca17104c722bd353cc0aaa806f508409daa86b210670e9df572ca07157d7154",
+      "source_split": "train"
+    },
+    "multi_validation.parquet": {
+      "rows": 1000,
+      "sha256": "fdf4e906d129acb5dec42a520a9d2c4836fc9b1402a07657d34f303410ad42c1",
+      "source_split": "validation"
+    },
+    "pair_test_seen.parquet": {
+      "rows": 4500,
+      "sha256": "d963bc10a07911bc082f35a33c44e1b570c659c33888d19ebf1a28fcf74357bd",
+      "source_split": "test_seen"
+    },
+    "pair_test_seen_leakage_safe.parquet": {
+      "rows": 4476,
+      "sha256": "4934ccb3505e0821125e410d0757fa3f748edac69c0b047601d370cb8e9de5e5",
+      "source_split": "test_seen_with_overlapping_offers_removed"
+    },
+    "pair_test_unseen.parquet": {
+      "rows": 4500,
+      "sha256": "815e0434f6a6a1014ca348a2c52da43946ab988ce39733716f49753c0af7cf18",
+      "source_split": "test_unseen"
+    },
+    "pair_train.parquet": {
+      "rows": 6000,
+      "sha256": "0b0440d53f9e4e5483d09e9e6a92b7d8f7c713fe5ad0dc1d5c4f7d41c893f569",
+      "source_split": "train"
+    },
+    "pair_validation.parquet": {
+      "rows": 3500,
+      "sha256": "dd3875328f3982db8a96168d9f631ede62afce8e7576f830386c20cef7387fb5",
+      "source_split": "validation"
+    }
+  },
+  "schema_version": 1,
+  "seed": 20260731,
+  "source_hashes": {
+    "80multi.zip": "5385e2491e82c7f6c208d8eac7ec777a4a44180769f3a339c99803ff2b068981",
+    "80pair.zip": "b2044939cee5ea6f12148a2f3551508de3cb77660dfc91767c44daaf9d8a9c4a",
+    "val_multi.zip": "e8be513aa680101951eed0507cfaee6b1c2c92d10ec10170bb39aeac61e92377",
+    "val_pair.zip": "15bb323e9aff4771be1baaeb048c9b6ef7459446ccbadca61cc9cb1272cb4143"
+  },
+  "split_audit": {
+    "seen_test_overlap_offer_ids": [
+      "40482961",
+      "5700486",
+      "82648755",
+      "87668280"
+    ],
+    "seen_test_policy": "raw retained; leakage-safe diagnostic drops affected pairs",
+    "train_unseen_test_offer_overlap": 0,
+    "train_validation_offer_overlap": 0,
+    "validation_unseen_test_offer_overlap": 0
+  }
+}

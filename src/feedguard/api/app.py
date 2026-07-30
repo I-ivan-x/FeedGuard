@@ -1,0 +1,256 @@
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+from typing import Annotated
+from uuid import UUID, uuid4
+
+import structlog
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+
+from feedguard.api.auth import Principal, authenticate
+from feedguard.domain.errors import FeedGuardError
+from feedguard.domain.models import (
+    ApprovalRequest,
+    ErrorBody,
+    ErrorResponse,
+    PatchResponse,
+    ScanRequest,
+    ScanResult,
+)
+from feedguard.matching.artifact import ArtifactIncompatible, ProductionBundle
+from feedguard.observability.metrics import Metrics
+from feedguard.persistence.database import Database
+from feedguard.services.patches import PatchService
+from feedguard.services.scan import ScanService
+
+structlog.configure(
+    processors=[
+        structlog.processors.TimeStamper(fmt="iso", utc=True),
+        structlog.processors.add_log_level,
+        structlog.processors.JSONRenderer(),
+    ]
+)
+LOGGER = structlog.get_logger("feedguard")
+PrincipalDependency = Annotated[Principal, Depends(authenticate)]
+IdempotencyHeader = Annotated[str | None, Header(alias="Idempotency-Key")]
+
+
+def _error_response(
+    request: Request,
+    *,
+    code: str,
+    message: str,
+    status_code: int,
+    details: dict[str, object] | None = None,
+) -> JSONResponse:
+    body = ErrorResponse(
+        error=ErrorBody(
+            code=code,
+            message=message,
+            request_id=getattr(request.state, "request_id", "unknown"),
+            details=details or {},
+        )
+    )
+    return JSONResponse(status_code=status_code, content=body.model_dump(mode="json"))
+
+
+def create_app(
+    *,
+    database: Database | None = None,
+    bundle_root: Path | None = None,
+) -> FastAPI:
+    db = database or Database(os.getenv("FEEDGUARD_DB_URL", "sqlite:///data/feedguard.db"))
+    db.initialize()
+    master_fixture = Path("data/fixtures/master_records.json")
+    if master_fixture.exists():
+        db.seed_master_records(master_fixture)
+
+    selected_root = bundle_root or Path(os.getenv("FEEDGUARD_BUNDLE_PATH", "artifacts/production"))
+    bundle: ProductionBundle | None = None
+    degraded_reason: str | None = None
+    try:
+        bundle = ProductionBundle.load(selected_root)
+    except ArtifactIncompatible as exc:
+        degraded_reason = str(exc)
+
+    metrics = Metrics()
+    metrics.model_available.set(1 if bundle else 0)
+    metrics.artifact_incompatible.set(1 if degraded_reason else 0)
+    scan_service = ScanService(db, bundle)
+    patch_service = PatchService(db)
+
+    app = FastAPI(
+        title="FeedGuard",
+        version="0.1.0",
+        description=(
+            "Single-instance product feed quality reference service. "
+            "Duplicate findings are review-only; v1 never auto-merges or deletes."
+        ),
+    )
+    app.state.database = db
+    app.state.bundle = bundle
+    app.state.degraded_reason = degraded_reason
+    app.state.metrics = metrics
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):  # type: ignore[no-untyped-def]
+        request_id = request.headers.get("X-Request-ID", str(uuid4()))[:128]
+        request.state.request_id = request_id
+        started = time.perf_counter()
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        LOGGER.info(
+            "request_completed",
+            request_id=request_id,
+            method=request.method,
+            path=request.url.path,
+            status_code=response.status_code,
+            elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
+        )
+        return response
+
+    @app.exception_handler(FeedGuardError)
+    async def handle_domain_error(request: Request, exc: FeedGuardError) -> JSONResponse:
+        if exc.code == "policy_denied":
+            metrics.policy_denials.labels(code=exc.code).inc()
+        if "revision_conflict" in exc.code:
+            metrics.revision_conflicts.inc()
+        return _error_response(
+            request,
+            code=exc.code,
+            message=exc.message,
+            status_code=exc.status_code,
+            details=exc.details,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return _error_response(
+            request,
+            code="validation_error",
+            message="Request body or parameters failed validation",
+            status_code=422,
+            details={"errors": exc.errors()},
+        )
+
+    @app.post("/v1/scans", response_model=ScanResult)
+    def create_scan(
+        payload: ScanRequest,
+        _principal: PrincipalDependency,
+    ) -> ScanResult:
+        started = time.perf_counter()
+        try:
+            result = scan_service.scan(payload)
+        except Exception:
+            metrics.scan_requests.labels(outcome="error").inc()
+            raise
+        metrics.scan_requests.labels(outcome="success").inc()
+        metrics.scan_latency.observe(time.perf_counter() - started)
+        for matches in result.matches.values():
+            for match in matches:
+                metrics.match_scores.observe(match.score)
+                metrics.match_decisions.labels(decision=match.decision.value).inc()
+        return result
+
+    @app.get("/v1/scans/{scan_id}", response_model=ScanResult)
+    def get_scan(
+        scan_id: UUID,
+        _principal: PrincipalDependency,
+    ) -> ScanResult:
+        return scan_service.get(scan_id)
+
+    @app.post("/v1/patches/{patch_id}/approve", response_model=PatchResponse)
+    def approve_patch(
+        patch_id: UUID,
+        payload: ApprovalRequest,
+        principal: PrincipalDependency,
+    ) -> PatchResponse:
+        response = patch_service.approve(
+            patch_id,
+            actor=principal.actor,
+            role=principal.role,
+            reason=payload.reason,
+        )
+        metrics.patch_operations.labels(action="approve", outcome="success").inc()
+        return response
+
+    @app.post("/v1/patches/{patch_id}/apply", response_model=PatchResponse)
+    def apply_patch(
+        patch_id: UUID,
+        principal: PrincipalDependency,
+        idempotency_key: IdempotencyHeader = None,
+    ) -> PatchResponse:
+        response = patch_service.apply(
+            patch_id,
+            actor=principal.actor,
+            role=principal.role,
+            idempotency_key=idempotency_key or "",
+        )
+        metrics.patch_operations.labels(action="apply", outcome="success").inc()
+        metrics.verifications.labels(
+            outcome=("passed" if response.verification.get("passed") else "failed_or_rolled_back")
+        ).inc()
+        return response
+
+    @app.post("/v1/patches/{patch_id}/rollback", response_model=PatchResponse)
+    def rollback_patch(
+        patch_id: UUID,
+        principal: PrincipalDependency,
+        idempotency_key: IdempotencyHeader = None,
+    ) -> PatchResponse:
+        response = patch_service.rollback(
+            patch_id,
+            actor=principal.actor,
+            role=principal.role,
+            idempotency_key=idempotency_key or "",
+        )
+        metrics.patch_operations.labels(action="rollback", outcome="success").inc()
+        return response
+
+    @app.get("/v1/model")
+    def model_info() -> dict[str, object]:
+        if bundle is None:
+            return {
+                "mode": "DEGRADED_RULES_ONLY",
+                "model_available": False,
+                "reason": degraded_reason,
+                "ruleset_version": "ruleset-v1",
+            }
+        return {
+            "mode": "FULL",
+            "model_available": True,
+            "release": bundle.manifest["release"],
+            "matcher": bundle.manifest["matcher"],
+            "blocking": bundle.manifest["blocking"],
+            "calibration_profiles": bundle.manifest["calibration_profiles"],
+            "thresholds": bundle.manifest["thresholds"],
+            "ruleset_version": bundle.manifest["ruleset_version"],
+        }
+
+    @app.get("/health/live")
+    def live() -> dict[str, str]:
+        return {"status": "live"}
+
+    @app.get("/health/ready")
+    def ready() -> dict[str, object]:
+        return {
+            "status": "ready",
+            "mode": "FULL" if bundle else "DEGRADED_RULES_ONLY",
+            "model_available": bundle is not None,
+            "artifact_incompatible": degraded_reason is not None,
+            "reason": degraded_reason,
+            "sqlite": db.sqlite_settings(),
+        }
+
+    @app.get("/metrics")
+    def prometheus_metrics() -> Response:
+        return Response(content=metrics.render(), media_type="text/plain; version=0.0.4")
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,5 @@
+[
+  {"source_product_id":"src-missing-brand-sony","canonical_brand":"Sony","manufacturer":"Sony Corporation","revision":1},
+  {"source_product_id":"src-manufacturer-only","canonical_brand":null,"manufacturer":"Samsung Electronics","revision":1},
+  {"source_product_id":"src-missing-brand-logitech","canonical_brand":"Logitech","manufacturer":"Logitech Europe S.A.","revision":1}
+]

@@ -1,0 +1,69 @@
+{
+  "blocking": {
+    "catalog_checksum": "dbd418c4e1ed951eeae801a8064ac6f3de8566ee31e7b28b1bf19ab3ee442a8f",
+    "catalog_size": 8,
+    "catalog_version": "demo-electronics-catalog-v1",
+    "path": "blocking",
+    "version": "b0-tfidf-char3-5-v1"
+  },
+  "bundle_schema_version": 1,
+  "calibration_profiles": {
+    "match_prevalence_10pct_v1": 0.1,
+    "match_prevalence_1pct_v1": 0.01,
+    "match_prevalence_5pct_v1": 0.05
+  },
+  "calibrator": {
+    "included_in": "matcher/matcher.joblib",
+    "version": "platt-prior-adjustment-v1"
+  },
+  "code_version": {
+    "scheme": "sha256-source-tree-v1",
+    "sha256": "ebc69f3c204110324be76b5f94385719b6e2bb18d4abba90c050b279b0a8a76c"
+  },
+  "data_manifest_sha256": "0b966f136fbe9bf3ce9dafe200adf8767d04164485c65baf0255bf922daeae20",
+  "evaluation": {
+    "blocking_recall_at_20": 1.0,
+    "profile10_queue_precision": 1.0,
+    "profile10_queue_recall": 0.15384615384615385,
+    "unseen_pr_auc": 0.370168575401812
+  },
+  "feature_schema": "feature_schema.json",
+  "files": {
+    "blocking/blocking_checksums.json": "25f0ab37048e935b8c298f1751b631330c8b4e19d7fc3edb0cda2d39012cfe55",
+    "blocking/blocking_config.json": "1f7b91a00e3787c32e9c554ccbe6463189bf174deca610fe41093e0c4f6906d0",
+    "blocking/catalog_matrix.joblib": "e4f74ca6925e5e38899a6ebe428dba978db73f6e12a655e2b440eb6542de5a65",
+    "blocking/catalog_records.json": "dbd418c4e1ed951eeae801a8064ac6f3de8566ee31e7b28b1bf19ab3ee442a8f",
+    "blocking/vectorizer.joblib": "48fe119e8a8452a2acdc8ca5a59ba72d9e9acece9ce1fc4363850916b4531cf9",
+    "catalog.json": "dbd418c4e1ed951eeae801a8064ac6f3de8566ee31e7b28b1bf19ab3ee442a8f",
+    "feature_schema.json": "cd7dc814a24f38533dc0788dc8da63cc8d16d8c991762f6a1f3a44320be436e5",
+    "matcher/matcher.joblib": "88424c9f00b685fa08b15a98e8f3795de5c1bc39378ee18d24841c286969ad14",
+    "model_signature.json": "d8280d208e540038ffd81cccc228868b4e296af7cb9d9734c6f5349dfddb7bc3"
+  },
+  "manifest_checksum": "a287d42a125cb65ffceee72503adb016ab032163315bf618416c5afe82c8022f",
+  "matcher": {
+    "experiment": "e1-tfidf-lr-v1",
+    "path": "matcher/matcher.joblib",
+    "reason": "Only learned matcher satisfying independent review queue gate",
+    "version": "e1-tfidf-lr-v1"
+  },
+  "model_signature": "model_signature.json",
+  "preprocessor": {
+    "included_in": "matcher/matcher.joblib",
+    "version": "pair-feature-extractor-v1"
+  },
+  "release": "feedguard-v1.0.0",
+  "ruleset_version": "ruleset-v1",
+  "runtime_dependencies": {
+    "joblib": "1.5.2",
+    "numpy": "2.0.1",
+    "scikit-learn": "1.7.1"
+  },
+  "runtime_input_schema": "feedguard.domain.models.ProductInput:v1",
+  "status": "approved_for_review_candidates",
+  "threshold_version": "review-threshold-v1",
+  "thresholds": {
+    "match_prevalence_10pct_v1": 0.8915163052762597,
+    "match_prevalence_1pct_v1": 0.42761919892948885,
+    "match_prevalence_5pct_v1": 0.795614920644235
+  }
+}

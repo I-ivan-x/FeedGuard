@@ -1,0 +1,12 @@
+{
+  "python": "3.11.14",
+  "python_executable": "C:\\Users\\LEGION\\.conda\\envs\\pytorch_env\\python.exe",
+  "platform": "Windows-10-10.0.22631-SP0",
+  "torch": "2.5.1+cu121",
+  "torch_cuda_runtime": "12.1",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "sqlite": "3.50.2",
+  "docker_cli": "D:\\Docker\\resources\\bin\\docker.EXE",
+  "gpu_matmul_checksum": 4172517.5
+}
