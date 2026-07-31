@@ -1,0 +1,21 @@
+{
+  "schema_version": "feedguard-observability-smoke-v1",
+  "compose_profile": "observability",
+  "prometheus": {
+    "image": "prom/prometheus:v3.5.0",
+    "feedguard_target": "up",
+    "port": 9090
+  },
+  "grafana": {
+    "image": "grafana/grafana:12.1.0",
+    "database": "ok",
+    "dashboard_uid": "feedguard-v2-overview",
+    "port": 3000
+  },
+  "core_without_observability": {
+    "status": "ready",
+    "model_available": true,
+    "audit_chain_valid": true
+  },
+  "status": "passed"
+}

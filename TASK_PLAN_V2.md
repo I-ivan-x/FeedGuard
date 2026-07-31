@@ -583,14 +583,14 @@ Checkpoint A 审核：
 
 ### M6：Observability、CI 与不可变发布（5–7h）
 
-- [ ] 增加可选 Prometheus/Grafana profile 和最小 dashboard。
-- [ ] CI 增加 migration、ONNX parity、UI E2E、audit/signature 测试。
-- [ ] 生成 SBOM 和 dependency audit；按止损规则处理容器扫描。
-- [ ] MLflow registry 设置 candidate/champion alias。
-- [ ] promotion 生成签名 v2 bundle 和 release evidence。
-- [ ] 构建固定 digest、非 root、CPU-only v2 image。
-- [ ] container smoke 覆盖 UI、review、drift、patch、audit、backup。
-- [ ] 实际执行 v2 restart、v2 rollback 和 v1 snapshot rollback。
+- [x] 增加可选 Prometheus/Grafana profile 和最小 dashboard。
+- [x] CI 增加 migration、ONNX parity、UI E2E、audit/signature 测试。
+- [x] 生成 SBOM 和 dependency audit；按止损规则处理容器扫描。
+- [x] MLflow registry 设置 candidate/champion alias。
+- [x] promotion 生成签名 v2 bundle 和 release evidence。
+- [x] 构建固定 digest、非 root、CPU-only v2 image。
+- [x] container smoke 覆盖 UI、review、drift、patch、audit、backup。
+- [x] 实际执行 v2 restart、v2 rollback 和 v1 snapshot rollback。
 
 完成标准：
 

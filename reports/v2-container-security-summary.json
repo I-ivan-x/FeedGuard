@@ -1,0 +1,55 @@
+{
+  "schema_version": "feedguard-container-security-summary-v1",
+  "image": "feedguard:v2.0.0",
+  "image_digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+  "dependency_audit": {
+    "tool": "pip-audit 2.10.1",
+    "service_dependencies": 39,
+    "known_vulnerabilities": 0,
+    "report": "reports/dependency-audit.json"
+  },
+  "container_scan": {
+    "tool": "Trivy 0.66.0",
+    "report": "reports/container-trivy-final.json",
+    "before_os_security_update": {
+      "critical": 10,
+      "high": 43,
+      "fixable_critical": 4,
+      "fixable_high": 25
+    },
+    "final": {
+      "critical": 6,
+      "high": 18,
+      "medium": 63,
+      "low": 96,
+      "unknown": 9,
+      "fixable_critical": 0,
+      "fixable_high": 0
+    },
+    "decision": "accepted_with_explicit_unfixed_base_image_limitations",
+    "stop_loss_gate": "passed_no_fixable_critical_or_high"
+  },
+  "docker_scout": {
+    "status": "not_run",
+    "reason": "local Docker Scout required Docker account authentication",
+    "fallback": "local Trivy container scan"
+  },
+  "runtime_exclusions_verified": [
+    "torch",
+    "cuda",
+    "mlflow",
+    "onnx",
+    "onnxruntime",
+    "pip",
+    "setuptools",
+    "wheel",
+    "training parquet",
+    "private PEM"
+  ],
+  "runtime_user": {
+    "name": "feedguard",
+    "uid": 999,
+    "non_root": true
+  },
+  "image_size_bytes": 196689347
+}

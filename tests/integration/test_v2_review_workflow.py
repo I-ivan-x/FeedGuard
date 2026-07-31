@@ -231,7 +231,7 @@ def test_unsure_excluded_export_lineage_and_role_boundaries(review_system) -> No
         "wdc_ground_truth": False,
     }
     assert artifact["records"][0]["review_task"]["evidence"]["catalog_snapshot"]["id"]
-    assert artifact["lineage"]["source_versions"]["bundle_releases"] == ["feedguard-v1.0.0"]
+    assert artifact["lineage"]["source_versions"]["bundle_releases"] == ["feedguard-v2.0.0"]
     assert artifact["lineage"]["source_versions"]["catalog_versions"] == [
         "demo-electronics-catalog-v1"
     ]

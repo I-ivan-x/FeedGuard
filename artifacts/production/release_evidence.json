@@ -1,0 +1,22 @@
+{
+  "artifact_signature": {
+    "algorithm": "Ed25519",
+    "key_id": "2055f60268ecb516"
+  },
+  "database_schema_revision": "0003_audit",
+  "model_governance": {
+    "candidate": "e3-cross-encoder-onnx-fp32-v2",
+    "candidate_deployment": "offline_shadow",
+    "champion": "e1-tfidf-lr-v1",
+    "int8": "rejected"
+  },
+  "monitoring_baseline": "generated_during_promotion",
+  "release": "feedguard-v2.0.0",
+  "rollback_contract": {
+    "v1_image_requires_v1_snapshot": true,
+    "v2_image_requires_schema": "0003_audit"
+  },
+  "runtime_profile": "cpu-only-single-instance",
+  "schema_version": "feedguard-release-evidence-v2",
+  "source_tree_sha256": "7b111970462e6864bc2bf9aecfb6839970dd06ee7bf3d2a5ee8bd83599180800"
+}

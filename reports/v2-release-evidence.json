@@ -1,0 +1,48 @@
+{
+  "schema_version": "feedguard-release-evidence-index-v1",
+  "release": "feedguard-v2.0.0",
+  "artifact": {
+    "bundle_schema_version": 2,
+    "manifest_checksum": "0fa52b3cd96738bd6897d146c33022c92b9885a2ffacdbae56546a4c1db3d839",
+    "signature_algorithm": "Ed25519",
+    "signature_key_id": "2055f60268ecb516",
+    "signature_file_sha256": "4908c9567d7052d684025044a0554e204747e38e7a4d36ddb09d3123a5c39b43",
+    "source_tree_sha256": "7b111970462e6864bc2bf9aecfb6839970dd06ee7bf3d2a5ee8bd83599180800",
+    "monitoring_baseline_checksum": "630c436dce93b6ad8fa89ef070a68327fbec224bcc1add6347237a7146301186"
+  },
+  "database": {
+    "schema_revision": "0003_audit",
+    "rollback_backup_sha256": "0835806bd2c534882a03e88b6ba3859b535b5c1f12b6e3c44b4985b96815f5d9"
+  },
+  "model_registry": {
+    "name": "FeedGuardEntityMatcher",
+    "champion": {
+      "version": "1",
+      "model": "e1-tfidf-lr-v1",
+      "deployment": "online_cpu"
+    },
+    "candidate": {
+      "version": "2",
+      "model": "e3-cross-encoder-onnx-fp32-v2",
+      "deployment": "offline_shadow"
+    },
+    "int8": "rejected"
+  },
+  "image": {
+    "reference": "feedguard:v2.0.0",
+    "digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+    "size_bytes": 196689347,
+    "user": "feedguard",
+    "cpu_only": true
+  },
+  "evidence": {
+    "container_smoke": "reports/v2-container-smoke.json",
+    "rollback_smoke": "reports/v2-rollback-smoke.json",
+    "observability_smoke": "reports/v2-observability-smoke.json",
+    "sbom": "reports/sbom-service.cdx.json",
+    "dependency_audit": "reports/dependency-audit.json",
+    "container_scan": "reports/container-trivy-final.json",
+    "mlflow_registry": "reports/v2-mlflow-registry.json"
+  },
+  "status": "passed"
+}

@@ -109,6 +109,41 @@ def promote(output: Path, *, signing_key: Path | None = None) -> dict[str, Any]:
     )
     (output / "model_signature.json").write_text(json.dumps(signature, indent=2), encoding="utf-8")
 
+    release_evidence_path: Path | None = None
+    signing_key_id: str | None = None
+    if signing_key is not None:
+        signing_key_id = public_key_id(load_private_key(signing_key).public_key())
+        release_evidence_path = output / "release_evidence.json"
+        release_evidence_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "feedguard-release-evidence-v2",
+                    "release": "feedguard-v2.0.0",
+                    "source_tree_sha256": _code_tree_sha256(),
+                    "database_schema_revision": "0003_audit",
+                    "runtime_profile": "cpu-only-single-instance",
+                    "artifact_signature": {
+                        "algorithm": "Ed25519",
+                        "key_id": signing_key_id,
+                    },
+                    "model_governance": {
+                        "champion": "e1-tfidf-lr-v1",
+                        "candidate": "e3-cross-encoder-onnx-fp32-v2",
+                        "candidate_deployment": "offline_shadow",
+                        "int8": "rejected",
+                    },
+                    "monitoring_baseline": "generated_during_promotion",
+                    "rollback_contract": {
+                        "v2_image_requires_schema": "0003_audit",
+                        "v1_image_requires_v1_snapshot": True,
+                    },
+                },
+                indent=2,
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+
     files = {
         path.relative_to(output).as_posix(): sha256_file(path)
         for path in sorted(item for item in output.rglob("*") if item.is_file())
@@ -170,6 +205,8 @@ def promote(output: Path, *, signing_key: Path | None = None) -> dict[str, Any]:
         "data_manifest_sha256": sha256_file(Path("data/manifest.json")),
         "files": files,
     }
+    if release_evidence_path is not None:
+        manifest["release_evidence"] = release_evidence_path.name
     manifest["manifest_checksum"] = manifest_checksum(manifest)
     (output / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
@@ -189,13 +226,12 @@ def promote(output: Path, *, signing_key: Path | None = None) -> dict[str, Any]:
         "sample_count": monitoring["sample_count"],
     }
     if signing_key is not None:
-        private_key = load_private_key(signing_key)
         manifest["bundle_schema_version"] = 2
         manifest["release"] = "feedguard-v2.0.0"
         manifest["signature"] = {
             "algorithm": "Ed25519",
             "path": SIGNATURE_FILE,
-            "key_id": public_key_id(private_key.public_key()),
+            "key_id": signing_key_id,
         }
     manifest["manifest_checksum"] = manifest_checksum(manifest)
     (output / "manifest.json").write_text(

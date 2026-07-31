@@ -15,16 +15,50 @@ jobs:
           cache: pip
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
-      - run: python -m ruff check src tests scripts
-      - run: python -m ruff format --check src tests scripts
+      - run: python -m ruff check src tests scripts migrations
+      - run: python -m ruff format --check src tests scripts migrations
       - run: python -m mypy src
-      - run: python -m pytest --cov=feedguard --cov-report=term-missing
+      - name: Unit, integration, safety and API tests
+        run: python -m pytest --cov=feedguard --cov-report=term-missing --cov-fail-under=80
+      - name: Migration, backup and audit-chain tests
+        run: python -m pytest tests/integration/test_reliability_v2.py -q
+      - name: UI end-to-end contract
+        run: python -m pytest tests/ui -q
+      - name: ONNX parity and frozen promotion evidence
+        run: python -m pytest tests/unit/test_v2_model_evidence.py -q
+      - name: Ed25519 signature fault injection
+        run: python -m pytest tests/unit/test_signing.py -q
+
+  software-supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+          cache: pip
+      - run: python -m pip install pip-audit cyclonedx-bom
+      - name: Generate service SBOM
+        run: python -m cyclonedx_py requirements requirements-service.txt --output-file sbom-service.cdx.json
+      - name: Dependency audit report
+        continue-on-error: true
+        run: python -m pip_audit -r requirements-service.txt --format json --output dependency-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: software-supply-chain-evidence
+          path: |
+            sbom-service.cdx.json
+            dependency-audit.json
 
   container-smoke:
     runs-on: ubuntu-latest
     needs: quality-and-tests
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+      - run: python -m pip install httpx==0.28.1
       - run: docker build --tag feedguard:ci .
       - run: docker run --detach --name feedguard-ci --publish 8000:8000 feedguard:ci
       - run: |
@@ -36,5 +70,22 @@ jobs:
           done
           docker logs feedguard-ci
           exit 1
-      - run: curl --fail --silent http://127.0.0.1:8000/v1/model
-      - run: curl --fail --silent http://127.0.0.1:8000/metrics
+      - name: UI, review, drift, patch and audit smoke
+        run: python scripts/container_smoke.py
+      - name: Backup verification in container
+        run: |
+          docker exec feedguard-ci python -m feedguard.cli backup \
+            --source /data/feedguard.db --destination /data/backups
+          docker exec feedguard-ci sh -c \
+            'python -m feedguard.cli backup-verify --metadata "$(ls /data/backups/*.metadata.json | head -1)"'
+      - name: Image package exclusions
+        run: |
+          docker exec feedguard-ci python -c \
+            "import importlib.util as u; forbidden=['torch','mlflow','onnx']; assert not any(u.find_spec(x) for x in forbidden)"
+      - name: Non-blocking image vulnerability report
+        uses: docker/scout-action@v1
+        continue-on-error: true
+        with:
+          command: cves
+          image: local://feedguard:ci
+          only-severities: critical,high

@@ -32,6 +32,21 @@
 </section>
 
 <section class="panel">
+  <h2>Signed release evidence</h2>
+  {% if manifest and release_evidence %}
+  <dl class="definition-grid">
+    <dt>Manifest schema</dt><dd>{{ manifest.bundle_schema_version }}</dd>
+    <dt>Manifest checksum</dt><dd><code>{{ manifest.manifest_checksum }}</code></dd>
+    <dt>Signature key</dt><dd><code>{{ manifest.signature.key_id }}</code> ({{ manifest.signature.algorithm }})</dd>
+    <dt>Database revision</dt><dd><code>{{ database_schema_revision }}</code></dd>
+    <dt>Runtime profile</dt><dd>{{ release_evidence.runtime_profile }}</dd>
+  </dl>
+  {% else %}
+  <p>Signed v2 release evidence is unavailable.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
   <h2>Reliability boundary</h2>
   <p>The FP32 challenger is retained for offline shadow replay because it missed online latency and queue gates. INT8 was rejected after rank and queue gate failures. Neither can mutate product data or promote itself.</p>
 </section>

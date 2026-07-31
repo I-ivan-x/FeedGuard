@@ -1,0 +1,50 @@
+{
+  "checkpoint": "M6",
+  "status": "passed",
+  "release": "feedguard-v2.0.0",
+  "quality_gates": {
+    "tests_passed": 82,
+    "tests_failed": 0,
+    "coverage_percent": 81.45956607495069,
+    "coverage_threshold_percent": 80,
+    "ruff_check": "passed",
+    "ruff_format": "passed",
+    "strict_mypy": "passed",
+    "compose_core": "valid",
+    "compose_observability_profile": "valid",
+    "artifact_signature": "verified"
+  },
+  "deployment": {
+    "image": "feedguard:v2.0.0",
+    "image_digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+    "runtime_user": "feedguard",
+    "runtime_uid": 999,
+    "cpu_only": true,
+    "container_smoke": "passed",
+    "v2_restore": "passed",
+    "v1_snapshot_restore": "passed",
+    "observability_optional": "passed"
+  },
+  "supply_chain": {
+    "sbom": "reports/sbom-service.cdx.json",
+    "dependency_audit": "0 known vulnerabilities across 39 service dependencies",
+    "container_scan": "no fixable critical or high findings",
+    "private_signing_key_packaged": false
+  },
+  "model_registry": {
+    "registered_model": "FeedGuardEntityMatcher",
+    "champion_alias": "e1-tfidf-lr-v1",
+    "candidate_alias": "e3-cross-encoder-onnx-fp32-v2",
+    "candidate_deployment": "offline_shadow",
+    "int8_registered": false
+  },
+  "evidence": [
+    "reports/v2-release-evidence.json",
+    "reports/v2-container-security-summary.json",
+    "reports/v2-container-smoke.json",
+    "reports/v2-rollback-smoke.json",
+    "reports/v2-observability-smoke.json",
+    "reports/v2-mlflow-registry.json",
+    "reports/coverage-v2.json"
+  ]
+}

@@ -6,7 +6,7 @@
     "path": "blocking",
     "version": "b0-tfidf-char3-5-v1"
   },
-  "bundle_schema_version": 1,
+  "bundle_schema_version": 2,
   "calibration_profiles": {
     "match_prevalence_10pct_v1": 0.1,
     "match_prevalence_1pct_v1": 0.01,
@@ -18,7 +18,7 @@
   },
   "code_version": {
     "scheme": "sha256-source-tree-v1",
-    "sha256": "c553b74beb911e480bd262b25a569293a0ce3417b3077061bfa48da7f0dc12fb"
+    "sha256": "7b111970462e6864bc2bf9aecfb6839970dd06ee7bf3d2a5ee8bd83599180800"
   },
   "data_manifest_sha256": "0b966f136fbe9bf3ce9dafe200adf8767d04164485c65baf0255bf922daeae20",
   "evaluation": {
@@ -37,9 +37,11 @@
     "catalog.json": "dbd418c4e1ed951eeae801a8064ac6f3de8566ee31e7b28b1bf19ab3ee442a8f",
     "feature_schema.json": "cd7dc814a24f38533dc0788dc8da63cc8d16d8c991762f6a1f3a44320be436e5",
     "matcher/matcher.joblib": "88424c9f00b685fa08b15a98e8f3795de5c1bc39378ee18d24841c286969ad14",
-    "model_signature.json": "d8280d208e540038ffd81cccc228868b4e296af7cb9d9734c6f5349dfddb7bc3"
+    "model_signature.json": "d8280d208e540038ffd81cccc228868b4e296af7cb9d9734c6f5349dfddb7bc3",
+    "monitoring_baseline.json": "72b734b1b8c2c54fbccd8a489b92ef207e567ef450345eeaa06f0b48fd648054",
+    "release_evidence.json": "b97b737d2d03a2e9f9eb47315d5cf2473e8ea401bca302c0dc5b560bc847112e"
   },
-  "manifest_checksum": "9247e21f3f1965e57e5e020c2cd17575e852c06dafe215e766576eea50112980",
+  "manifest_checksum": "0fa52b3cd96738bd6897d146c33022c92b9885a2ffacdbae56546a4c1db3d839",
   "matcher": {
     "experiment": "e1-tfidf-lr-v1",
     "path": "matcher/matcher.joblib",
@@ -47,11 +49,18 @@
     "version": "e1-tfidf-lr-v1"
   },
   "model_signature": "model_signature.json",
+  "monitoring_baseline": {
+    "checksum": "630c436dce93b6ad8fa89ef070a68327fbec224bcc1add6347237a7146301186",
+    "path": "monitoring_baseline.json",
+    "sample_count": 556,
+    "version": "monitoring-baseline-wdc-blocking-queries-v2"
+  },
   "preprocessor": {
     "included_in": "matcher/matcher.joblib",
     "version": "pair-feature-extractor-v1"
   },
-  "release": "feedguard-v1.0.0",
+  "release": "feedguard-v2.0.0",
+  "release_evidence": "release_evidence.json",
   "ruleset_version": "ruleset-v1",
   "runtime_dependencies": {
     "joblib": "1.5.2",
@@ -59,6 +68,11 @@
     "scikit-learn": "1.7.1"
   },
   "runtime_input_schema": "feedguard.domain.models.ProductInput:v1",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "2055f60268ecb516",
+    "path": "manifest.sig.json"
+  },
   "status": "approved_for_review_candidates",
   "threshold_version": "review-threshold-v1",
   "thresholds": {

@@ -114,3 +114,23 @@ def test_openapi_contains_all_v1_endpoints(client: TestClient) -> None:
         "/health/ready",
         "/metrics",
     } <= paths
+
+
+@pytest.mark.integration
+def test_signed_v2_release_evidence_is_queryable(tmp_path: Path) -> None:
+    database = Database(f"sqlite:///{(tmp_path / 'release.db').as_posix()}")
+    app = create_app(database=database, bundle_root=Path("artifacts/production"))
+    with TestClient(app) as full_client:
+        response = full_client.get(
+            "/v2/releases/current",
+            headers={"X-API-Key": "dev-reviewer-key"},
+        )
+        assert response.status_code == 200
+        release = response.json()
+        assert release["available"] is True
+        assert release["release"] == "feedguard-v2.0.0"
+        assert release["bundle_schema_version"] == 2
+        assert release["signature"]["algorithm"] == "Ed25519"
+        assert release["release_evidence"]["database_schema_revision"] == "0003_audit"
+        assert release["database_schema_revision"] == "0003_audit"
+    database.close()

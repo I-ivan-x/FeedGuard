@@ -46,6 +46,21 @@ class ProductionBundle:
     blocker: B0Blocker
     matcher: MatcherBundle
 
+    def release_evidence(self) -> dict[str, Any] | None:
+        relative = self.manifest.get("release_evidence")
+        if not isinstance(relative, str):
+            return None
+        path = (self.root / relative).resolve()
+        if not path.is_relative_to(self.root):
+            raise ArtifactIncompatible("release_evidence_path_outside_bundle")
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ArtifactIncompatible("release_evidence_invalid") from exc
+        if not isinstance(payload, dict):
+            raise ArtifactIncompatible("release_evidence_not_object")
+        return payload
+
     @classmethod
     def load(
         cls,

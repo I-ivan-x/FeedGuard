@@ -1,6 +1,6 @@
 FROM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
 
-ARG FEEDGUARD_IMAGE_REVISION=v1.0.0
+ARG FEEDGUARD_IMAGE_REVISION=v2.0.0
 LABEL org.opencontainers.image.title="FeedGuard" \
       org.opencontainers.image.version="${FEEDGUARD_IMAGE_REVISION}" \
       org.opencontainers.image.description="Single-instance product feed quality reference service"
@@ -10,11 +10,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     FEEDGUARD_CONFIG_DIR=/app/configs \
     FEEDGUARD_DB_URL=sqlite:////data/feedguard.db \
-    FEEDGUARD_BUNDLE_PATH=/app/artifacts/production
+    FEEDGUARD_BUNDLE_PATH=/app/artifacts/production \
+    FEEDGUARD_TRUSTED_PUBLIC_KEYS=/app/configs/trusted_public_keys.json
 
 WORKDIR /app
 
-RUN groupadd --system feedguard \
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system feedguard \
     && useradd --system --gid feedguard --home-dir /app feedguard \
     && mkdir -p /data \
     && chown feedguard:feedguard /data
@@ -25,10 +29,13 @@ RUN python -m pip install --no-cache-dir -r requirements-service.txt
 COPY pyproject.toml README.md ./
 COPY src ./src
 COPY configs ./configs
+COPY alembic.ini ./
+COPY migrations ./migrations
 COPY artifacts/production ./artifacts/production
 COPY data/fixtures ./data/fixtures
 
 RUN python -m pip install --no-cache-dir --no-deps . \
+    && python -m pip uninstall --yes pip setuptools wheel jaraco.context \
     && chown -R feedguard:feedguard /app
 
 USER feedguard

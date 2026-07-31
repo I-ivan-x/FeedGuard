@@ -1,0 +1,19 @@
+{
+  "aliases": {
+    "candidate": {
+      "deployment": "offline_shadow",
+      "model_version": "e3-cross-encoder-onnx-fp32-v2",
+      "version": "2"
+    },
+    "champion": {
+      "deployment": "online_cpu",
+      "model_version": "e1-tfidf-lr-v1",
+      "version": "1"
+    }
+  },
+  "decision": "champion retained; FP32 candidate remains offline shadow; INT8 rejected",
+  "dynamic_serving_from_registry": false,
+  "int8_registered": false,
+  "registered_model": "FeedGuardEntityMatcher",
+  "tracking_uri": "sqlite:///mlflow.db"
+}

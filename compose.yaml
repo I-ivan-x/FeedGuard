@@ -1,6 +1,6 @@
 services:
   feedguard:
-    image: feedguard:v1.0.0
+    image: feedguard:v2.0.0
     build:
       context: .
       dockerfile: Dockerfile
@@ -9,8 +9,12 @@ services:
     environment:
       FEEDGUARD_DB_URL: sqlite:////data/feedguard.db
       FEEDGUARD_BUNDLE_PATH: /app/artifacts/production
+      FEEDGUARD_TRUSTED_PUBLIC_KEYS: /app/configs/trusted_public_keys.json
+      FEEDGUARD_IMAGE_DIGEST: ${FEEDGUARD_IMAGE_DIGEST:-sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a}
+      FEEDGUARD_REVIEWER_KEY: ${FEEDGUARD_REVIEWER_KEY:-dev-reviewer-key}
       FEEDGUARD_OPERATOR_KEY: ${FEEDGUARD_OPERATOR_KEY:-dev-operator-key}
       FEEDGUARD_ADMIN_KEY: ${FEEDGUARD_ADMIN_KEY:-dev-admin-key}
+      FEEDGUARD_SESSION_SECRET: ${FEEDGUARD_SESSION_SECRET:-local-compose-session-secret}
     volumes:
       - feedguard-data:/data
     restart: unless-stopped
@@ -25,5 +29,38 @@ services:
       retries: 3
       start_period: 10s
 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["observability"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      feedguard:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-feedguard-local}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   feedguard-data:
+  prometheus-data:
+  grafana-data:

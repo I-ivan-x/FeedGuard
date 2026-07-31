@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sqlite3
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -23,7 +24,7 @@ def sha256_path(path: Path) -> str:
 
 
 def _inspect_database(path: Path) -> dict[str, Any]:
-    connection = sqlite3.connect(path)
+    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     try:
         integrity = str(connection.execute("PRAGMA integrity_check").fetchone()[0])
         tables = [
@@ -123,3 +124,18 @@ def restore_backup(metadata_path: Path, target: Path) -> dict[str, Any]:
         target.unlink(missing_ok=True)
         raise BackupVerificationError("restored_row_counts_mismatch")
     return restored
+
+
+def latest_verified_backup_age(directory: Path) -> float | None:
+    candidates = sorted(
+        directory.glob("*.metadata.json"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    for metadata_path in candidates:
+        try:
+            verify_backup(metadata_path)
+        except (BackupVerificationError, OSError, json.JSONDecodeError):
+            continue
+        return max(0.0, time.time() - metadata_path.stat().st_mtime)
+    return None

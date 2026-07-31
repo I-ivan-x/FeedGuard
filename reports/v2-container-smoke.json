@@ -1,0 +1,29 @@
+{
+  "audit": {
+    "chain_version": 1,
+    "event_count": 8,
+    "first_invalid_sequence": null,
+    "head_hash": "494a5de3c88decbee7fa97c6fe66961f26b9d8d52e3eb89defe3de7236fe880c",
+    "reason": null,
+    "valid": true
+  },
+  "drift": "INSUFFICIENT_DATA",
+  "metrics": "passed",
+  "patch": "VERIFIED",
+  "ready": {
+    "artifact_incompatible": false,
+    "audit_chain_valid": true,
+    "mode": "FULL",
+    "model_available": true,
+    "reason": null,
+    "schema_revision": "0003_audit",
+    "sqlite": {
+      "busy_timeout": "5000",
+      "journal_mode": "wal"
+    },
+    "status": "ready"
+  },
+  "review_decision_id": "cc7f96d8-9f8f-403f-8f21-49fed6f76ae1",
+  "scan_id": "96cba956-ec13-4a14-80da-888fea68baf8",
+  "ui": "authenticated_overview_passed"
+}

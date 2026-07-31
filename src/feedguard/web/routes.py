@@ -509,6 +509,8 @@ def build_ui_router(
             page="releases",
             cascade=CASCADE_CONFIG,
             manifest=bundle.manifest if bundle is not None else None,
+            release_evidence=bundle.release_evidence() if bundle is not None else None,
+            database_schema_revision=database.schema_revision(),
         )
 
     @router.get("/ui/audit")

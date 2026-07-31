@@ -3,6 +3,7 @@
 accelerate==1.11.0
 alembic==1.18.5
 cryptography==48.0.1
+cyclonedx-bom==7.3.1
 datasets==4.8.5
 fastapi==0.141.1
 httpx==0.28.1
@@ -16,6 +17,7 @@ numpy==2.0.1
 onnx==1.22.0
 onnxruntime==1.28.0
 pandas==2.3.3
+pip-audit==2.10.1
 prometheus-client==0.24.1
 pyarrow==23.0.1
 pydantic==2.12.4

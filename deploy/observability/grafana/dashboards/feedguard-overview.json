@@ -1,0 +1,50 @@
+{
+  "annotations": {"list": []},
+  "editable": false,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Model available",
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+      "targets": [{"expr": "feedguard_model_available", "refId": "A"}]
+    },
+    {
+      "type": "stat",
+      "title": "Audit chain valid",
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+      "targets": [{"expr": "feedguard_audit_chain_valid", "refId": "A"}]
+    },
+    {
+      "type": "stat",
+      "title": "Review feedback sample",
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
+      "targets": [{"expr": "feedguard_feedback_sample_size", "refId": "A"}]
+    },
+    {
+      "type": "stat",
+      "title": "Current drift window",
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0},
+      "targets": [{"expr": "feedguard_drift_window_size", "refId": "A"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Scan request rate",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "targets": [{"expr": "rate(feedguard_scan_requests_total[5m])", "refId": "A"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Patch operations",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "targets": [{"expr": "rate(feedguard_patch_operations_total[5m])", "refId": "A"}]
+    }
+  ],
+  "schemaVersion": 41,
+  "tags": ["feedguard", "ml-systems"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "FeedGuard v2 Overview",
+  "uid": "feedguard-v2-overview",
+  "version": 1
+}

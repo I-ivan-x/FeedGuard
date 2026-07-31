@@ -1,0 +1,7 @@
+{
+  "algorithm": "Ed25519",
+  "key_id": "2055f60268ecb516",
+  "manifest_sha256": "7eb76d981c03d6970454f419bba4d856a12452064aac0e9fd0a7b86c8445a7b2",
+  "schema_version": "feedguard-ed25519-signature-v1",
+  "signature": "lHg8XMDZdyM6lgAge6GgtcX3dIr8aHT/pX9GHgmz2OU5+5eFHTttfFc9v2CUUgt682P4K+R5txUY7XrmIeuFDA=="
+}

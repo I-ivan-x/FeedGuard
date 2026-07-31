@@ -39,6 +39,7 @@ from feedguard.matching.artifact import ArtifactIncompatible, ProductionBundle
 from feedguard.monitoring.service import MonitoringService
 from feedguard.observability.metrics import Metrics
 from feedguard.observability.time import elapsed_seconds
+from feedguard.persistence.backup import latest_verified_backup_age
 from feedguard.persistence.database import Database
 from feedguard.services.patches import PatchService
 from feedguard.services.reviews import ReviewService
@@ -101,6 +102,20 @@ def create_app(
     metrics = Metrics()
     metrics.model_available.set(1 if bundle else 0)
     metrics.artifact_incompatible.set(1 if degraded_reason else 0)
+    schema_revision = db.schema_revision() or "unversioned"
+    metrics.migration_version.labels(version=schema_revision).set(1)
+    audit_at_start = db.verify_audit_chain()
+    metrics.audit_chain_valid.set(1 if audit_at_start.valid else 0)
+    database_file = db.engine.url.database
+    if database_file and database_file != ":memory:":
+        configured_backup_root = os.getenv("FEEDGUARD_BACKUP_DIR")
+        backup_root = (
+            Path(configured_backup_root)
+            if configured_backup_root
+            else Path(database_file).resolve().parent / "backups"
+        )
+        backup_age = latest_verified_backup_age(backup_root)
+        metrics.backup_age.set(backup_age if backup_age is not None else -1)
     scan_service = ScanService(db, bundle)
     patch_service = PatchService(db)
     review_service = ReviewService(
@@ -445,6 +460,27 @@ def create_app(
         result = db.verify_audit_chain()
         metrics.audit_chain_valid.set(1 if result.valid else 0)
         return result
+
+    @app.get("/v2/releases/current", tags=["v2 additions"])
+    def current_release(_principal: PrincipalDependency) -> dict[str, object]:
+        if bundle is None:
+            return {
+                "available": False,
+                "reason": degraded_reason,
+                "database_schema_revision": db.schema_revision(),
+            }
+        return {
+            "available": True,
+            "release": bundle.manifest["release"],
+            "bundle_schema_version": bundle.manifest["bundle_schema_version"],
+            "manifest_checksum": bundle.manifest["manifest_checksum"],
+            "signature": bundle.manifest.get("signature"),
+            "code_version": bundle.manifest.get("code_version"),
+            "monitoring_baseline": bundle.manifest.get("monitoring_baseline"),
+            "release_evidence": bundle.release_evidence(),
+            "database_schema_revision": db.schema_revision(),
+            "image_digest": os.getenv("FEEDGUARD_IMAGE_DIGEST"),
+        }
 
     @app.get("/health/live")
     def live() -> dict[str, str]:

@@ -124,6 +124,9 @@ def test_login_navigation_logout_and_tampered_session_fail_closed(web_console) -
         response = client.get(path)
         assert response.status_code == 200
         assert heading in response.text
+        if path == "/ui/releases":
+            assert "Signed release evidence" in response.text
+            assert "2055f60268ecb516" in response.text
 
     logout = client.post(
         "/ui/logout",
