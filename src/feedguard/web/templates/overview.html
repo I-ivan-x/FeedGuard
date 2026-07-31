@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Overview · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">System overview</p>
+    <h1>Operational state at a glance</h1>
+    <p>Model recommendations remain advisory; deterministic policy controls every write.</p>
+  </div>
+  <span class="status status-{{ 'ok' if mode == 'FULL' else 'warning' }}">
+    {{ mode.replace('_', ' ') }}
+  </span>
+</header>
+
+<section class="metric-grid" aria-label="Key operational metrics">
+  <article class="metric-card">
+    <span>Open review tasks</span>
+    <strong>{{ open_reviews }}</strong>
+    <a href="/ui/reviews">Open review queue</a>
+  </article>
+  <article class="metric-card">
+    <span>Actionable patches</span>
+    <strong>{{ open_patches }}</strong>
+    <a href="/ui/patches">Inspect safe patches</a>
+  </article>
+  <article class="metric-card">
+    <span>Audit events</span>
+    <strong>{{ audit_events }}</strong>
+    <a href="/ui/audit">Inspect recent events</a>
+  </article>
+  <article class="metric-card">
+    <span>Binary feedback labels</span>
+    <strong>{{ feedback_quality.binary_label_count }}</strong>
+    <a href="/ui/monitoring">View quality gate</a>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <h2>Production bundle</h2>
+    {% if bundle %}
+      <dl class="definition-grid">
+        <dt>Release</dt><dd><code>{{ bundle.release }}</code></dd>
+        <dt>Champion</dt><dd><code>{{ bundle.matcher }}</code></dd>
+        <dt>Catalog</dt><dd>{{ bundle.catalog_version }}</dd>
+        <dt>Catalog rows</dt><dd>{{ bundle.catalog_size }}</dd>
+      </dl>
+    {% else %}
+      <p class="empty-state">Model artifact unavailable. Rules-only diagnostics remain active.</p>
+    {% endif %}
+  </article>
+  <article class="panel">
+    <h2>Persistence health</h2>
+    <dl class="definition-grid">
+      <dt>Engine</dt><dd>SQLite</dd>
+      <dt>Journal mode</dt><dd>{{ sqlite.journal_mode }}</dd>
+      <dt>Busy timeout</dt><dd>{{ sqlite.busy_timeout }} ms</dd>
+      <dt>Deployment</dt><dd>Single instance</dd>
+    </dl>
+  </article>
+</section>
+{% endblock %}

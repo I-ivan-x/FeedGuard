@@ -10,8 +10,11 @@ import structlog
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.staticfiles import StaticFiles
 
 from feedguard.api.auth import Principal, authenticate
+from feedguard.config import V2_POLICY
 from feedguard.domain.errors import FeedGuardError
 from feedguard.domain.models import (
     ApprovalRequest,
@@ -22,6 +25,7 @@ from feedguard.domain.models import (
     PatchResponse,
     ReviewDecision,
     ReviewDecisionRequest,
+    ReviewLabel,
     ReviewTask,
     ReviewTaskPage,
     ReviewTaskStatus,
@@ -34,6 +38,7 @@ from feedguard.persistence.database import Database
 from feedguard.services.patches import PatchService
 from feedguard.services.reviews import ReviewService
 from feedguard.services.scan import ScanService
+from feedguard.web.routes import build_ui_router
 
 structlog.configure(
     processors=[
@@ -71,6 +76,7 @@ def create_app(
     database: Database | None = None,
     bundle_root: Path | None = None,
     feedback_export_root: Path | None = None,
+    ui_session_secret: str | None = None,
 ) -> FastAPI:
     db = database or Database(os.getenv("FEEDGUARD_DB_URL", "sqlite:///data/feedguard.db"))
     db.initialize()
@@ -99,17 +105,40 @@ def create_app(
 
     app = FastAPI(
         title="FeedGuard",
-        version="0.1.0",
+        version="0.2.0",
         description=(
             "Single-instance product feed quality reference service. "
             "Duplicate findings are review-only; v1 never auto-merges or deletes."
         ),
     )
+    session_secret = (
+        ui_session_secret
+        or os.getenv("FEEDGUARD_SESSION_SECRET")
+        or "dev-feedguard-session-secret-change-me"
+    )
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=session_secret,
+        session_cookie=str(V2_POLICY["session"]["cookie_name"]),
+        max_age=int(V2_POLICY["session"]["lifetime_minutes"]) * 60,
+        same_site="strict",
+        https_only=os.getenv("FEEDGUARD_SECURE_COOKIES", "0") == "1",
+    )
+    web_root = Path(__file__).parents[1] / "web"
+    app.mount("/ui/static", StaticFiles(directory=web_root / "static"), name="ui-static")
     app.state.database = db
     app.state.bundle = bundle
     app.state.degraded_reason = degraded_reason
     app.state.metrics = metrics
     app.state.review_service = review_service
+    app.include_router(
+        build_ui_router(
+            database=db,
+            bundle=bundle,
+            review_service=review_service,
+            patch_service=patch_service,
+        )
+    )
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -191,12 +220,14 @@ def create_app(
         patch_id: UUID,
         payload: ApprovalRequest,
         principal: PrincipalDependency,
+        idempotency_key: IdempotencyHeader = None,
     ) -> PatchResponse:
         response = patch_service.approve(
             patch_id,
             actor=principal.actor,
             role=principal.role,
             reason=payload.reason,
+            idempotency_key=idempotency_key,
         )
         metrics.patch_operations.labels(action="approve", outcome="success").inc()
         return response
@@ -266,6 +297,7 @@ def create_app(
     def list_reviews(
         principal: PrincipalDependency,
         status: ReviewTaskStatus | None = None,
+        label: ReviewLabel | None = None,
         limit: int = Query(default=10, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
     ) -> ReviewTaskPage:
@@ -274,6 +306,7 @@ def create_app(
             status=status,
             limit=limit,
             offset=offset,
+            label=label,
         )
 
     @app.get(

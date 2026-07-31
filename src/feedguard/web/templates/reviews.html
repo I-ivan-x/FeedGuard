@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Review queue · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Human review queue</p>
+    <h1>Prioritized product pairs</h1>
+    <p>Scores rank what to inspect next. They are not duplicate verdicts.</p>
+  </div>
+  <span class="status status-neutral">{{ queue.total }} matching tasks</span>
+</header>
+
+<form class="filter-bar" action="/ui/reviews" method="get" aria-label="Review queue filters">
+  <div>
+    <label for="filter">Task view</label>
+    <select id="filter" name="filter">
+      {% for value in ["OPEN", "DECIDED", "UNSURE"] %}
+        <option value="{{ value }}" {% if active_filter == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="budget">Review budget</label>
+    <select id="budget" name="budget">
+      <option value="10" {% if budget == 10 %}selected{% endif %}>10 pairs</option>
+      <option value="20" {% if budget == 20 %}selected{% endif %}>20 pairs</option>
+    </select>
+  </div>
+  <button class="button button-secondary" type="submit">Apply filters</button>
+</form>
+
+{% if queue.items %}
+<div class="table-wrap" role="region" aria-label="Review tasks" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Priority</th>
+        <th scope="col">Query</th>
+        <th scope="col">Catalog candidate</th>
+        <th scope="col">Champion</th>
+        <th scope="col">Why now</th>
+        <th scope="col">State</th>
+        <th scope="col"><span class="visually-hidden">Open task</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in queue.items %}
+      <tr>
+        <td><strong>{{ "%.2f"|format(task.priority) }}</strong></td>
+        <td><code>{{ task.query_offer_id }}</code></td>
+        <td><code>{{ task.catalog_id }}</code></td>
+        <td>{{ "%.3f"|format(task.champion_score) }}</td>
+        <td>
+          <ul class="reason-list">
+            {% for reason in task.priority_reasons %}<li>{{ reason.replace("_", " ") }}</li>{% endfor %}
+          </ul>
+        </td>
+        <td>
+          <span class="status status-neutral">
+            {{ latest_labels.get(task.review_task_id|string, task.status.value) }}
+          </span>
+        </td>
+        <td><a class="button button-quiet" href="/ui/reviews/{{ task.review_task_id }}">Inspect</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<nav class="pagination" aria-label="Queue pagination">
+  {% if queue.offset > 0 %}
+    <a class="button button-secondary" href="/ui/reviews?filter={{ active_filter }}&budget={{ budget }}&offset={{ [0, queue.offset - budget]|max }}">Previous</a>
+  {% endif %}
+  <span>Showing {{ queue.offset + 1 }}–{{ [queue.offset + queue.items|length, queue.total]|min }} of {{ queue.total }}</span>
+  {% if queue.offset + queue.items|length < queue.total %}
+    <a class="button button-secondary" href="/ui/reviews?filter={{ active_filter }}&budget={{ budget }}&offset={{ queue.offset + budget }}">Next</a>
+  {% endif %}
+</nav>
+{% else %}
+  <div class="empty-state">No tasks match this view. Try another task filter.</div>
+{% endif %}
+{% endblock %}

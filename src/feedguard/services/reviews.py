@@ -112,6 +112,7 @@ class ReviewService:
         status: ReviewTaskStatus | None,
         limit: int,
         offset: int,
+        label: ReviewLabel | None = None,
     ) -> ReviewTaskPage:
         _require_review_role(role)
         max_limit = int(V2_POLICY["review_page_limit"])
@@ -122,10 +123,21 @@ class ReviewService:
             filters = []
             if status is not None:
                 filters.append(ReviewTaskRow.status == status.value)
-            total = session.scalar(select(func.count()).select_from(ReviewTaskRow).where(*filters))
+            count_query = select(func.count()).select_from(ReviewTaskRow)
+            task_query = select(ReviewTaskRow)
+            if label is not None:
+                count_query = count_query.join(
+                    ReviewDecisionRow,
+                    ReviewTaskRow.latest_decision_id == ReviewDecisionRow.decision_id,
+                )
+                task_query = task_query.join(
+                    ReviewDecisionRow,
+                    ReviewTaskRow.latest_decision_id == ReviewDecisionRow.decision_id,
+                )
+                filters.append(ReviewDecisionRow.label == label.value)
+            total = session.scalar(count_query.where(*filters))
             rows = session.scalars(
-                select(ReviewTaskRow)
-                .where(*filters)
+                task_query.where(*filters)
                 .order_by(ReviewTaskRow.priority.desc(), ReviewTaskRow.created_at.asc())
                 .limit(limit)
                 .offset(offset)

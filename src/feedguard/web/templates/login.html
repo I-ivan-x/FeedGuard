@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in · FeedGuard{% endblock %}
+{% block content %}
+<section class="login-layout" aria-labelledby="login-title">
+  <div>
+    <p class="eyebrow">Local operations console</p>
+    <h1 id="login-title">Review model evidence without surrendering control.</h1>
+    <p class="lede">
+      FeedGuard ranks suspicious product pairs for human review and keeps every corrective
+      mutation approval-gated, revision-checked, verified, and auditable.
+    </p>
+    <ul class="trust-list">
+      <li>Duplicate labels never trigger automatic merge or delete.</li>
+      <li>Reviewer, operator, and admin permissions stay separate.</li>
+      <li>Every form mutation uses a signed session and CSRF protection.</li>
+    </ul>
+  </div>
+  <form class="panel login-card" action="/ui/login" method="post">
+    <h2>Sign in</h2>
+    <p class="helper">Use one of the local development API keys configured for this service.</p>
+    {% if error %}
+      <div class="field-error" role="alert">{{ error }}</div>
+    {% endif %}
+    <label for="api-key">Local API key</label>
+    <input id="api-key" name="api_key" type="password" required autocomplete="current-password">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <button class="button button-primary" type="submit">Sign in securely</button>
+  </form>
+</section>
+{% endblock %}

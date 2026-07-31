@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DatabaseError
 
+from feedguard.domain.errors import ConflictError
 from feedguard.domain.models import (
     ApprovalRequest,
     PatchStatus,
@@ -15,7 +17,7 @@ from feedguard.domain.models import (
     ScanRequest,
 )
 from feedguard.persistence.database import Database
-from feedguard.persistence.models import AuditEventRow, ProductRow
+from feedguard.persistence.models import AuditEventRow, PatchRow, ProductRow
 from feedguard.services.patches import PatchService
 from feedguard.services.scan import ScanService
 
@@ -78,6 +80,107 @@ def test_approve_apply_verify_and_idempotent_replay(database: Database) -> None:
         assert product.revision == 2
         assert json.loads(product.payload_json)["brand"] == "Sony"
     assert result.findings
+
+
+@pytest.mark.integration
+def test_approval_idempotency_is_scoped_to_one_patch_operation(database: Database) -> None:
+    _, proposal = _proposal(database, "src-missing-brand-sony", "approval-idempotent")
+    _, other = _proposal(database, "src-missing-brand-logitech", "approval-other")
+    service = PatchService(database)
+    first = service.approve(
+        proposal.patch_id,
+        actor="operator-a",
+        role=Role.OPERATOR,
+        reason="Exact evidence",
+        idempotency_key="approve-once",
+    )
+    replay = service.approve(
+        proposal.patch_id,
+        actor="operator-a",
+        role=Role.OPERATOR,
+        reason="Exact evidence",
+        idempotency_key="approve-once",
+    )
+    assert first.status == PatchStatus.APPROVED
+    assert replay.idempotent_replay is True
+    with pytest.raises(ConflictError, match="different patch operation"):
+        service.approve(
+            other.patch_id,
+            actor="operator-a",
+            role=Role.OPERATOR,
+            reason="Exact evidence",
+            idempotency_key="approve-once",
+        )
+
+
+@pytest.mark.integration
+def test_concurrent_approval_with_same_key_writes_once(database: Database) -> None:
+    _, proposal = _proposal(database, "src-missing-brand-sony", "approval-concurrent")
+    service = PatchService(database)
+
+    def approve() -> tuple[PatchStatus, bool]:
+        result = service.approve(
+            proposal.patch_id,
+            actor="operator-a",
+            role=Role.OPERATOR,
+            reason="Exact evidence",
+            idempotency_key="approve-concurrent-once",
+        )
+        return result.status, result.idempotent_replay
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        outcomes = list(executor.map(lambda _index: approve(), range(2)))
+    assert [status for status, _replay in outcomes] == [
+        PatchStatus.APPROVED,
+        PatchStatus.APPROVED,
+    ]
+    assert sum(replay for _status, replay in outcomes) == 1
+
+
+@pytest.mark.integration
+def test_manual_rollback_is_revision_checked_and_idempotent(database: Database) -> None:
+    _, proposal = _proposal(database, "src-missing-brand-sony", "manual-rollback")
+    service = PatchService(database)
+    service.approve(
+        proposal.patch_id,
+        actor="operator-a",
+        role=Role.OPERATOR,
+        reason="Exact evidence",
+    )
+    with database.session() as session:
+        product = session.get(ProductRow, proposal.offer_id)
+        patch = session.get(PatchRow, str(proposal.patch_id))
+        assert product is not None
+        assert patch is not None
+        before = json.loads(product.payload_json)
+        applied = {**before, "brand": "Sony", "revision": 2}
+        product.payload_json = json.dumps(applied)
+        product.revision = 2
+        patch.before_snapshot_json = json.dumps(before)
+        patch.applied_revision = 2
+        patch.status = PatchStatus.VERIFICATION_FAILED.value
+        patch.verification_json = json.dumps({"passed": False})
+        session.commit()
+
+    rolled_back = service.rollback(
+        proposal.patch_id,
+        actor="admin-a",
+        role=Role.ADMIN,
+        idempotency_key="manual-rollback-once",
+    )
+    replay = service.rollback(
+        proposal.patch_id,
+        actor="admin-a",
+        role=Role.ADMIN,
+        idempotency_key="manual-rollback-once",
+    )
+    assert rolled_back.status == PatchStatus.ROLLED_BACK
+    assert replay.idempotent_replay is True
+    with database.session() as session:
+        product = session.get(ProductRow, proposal.offer_id)
+        assert product is not None
+        assert product.revision == 3
+        assert json.loads(product.payload_json)["brand"] is None
 
 
 @pytest.mark.integration

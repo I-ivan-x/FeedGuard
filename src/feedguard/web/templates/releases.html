@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Releases · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Champion / challenger evidence</p>
+    <h1>Model release state</h1>
+    <p>Promotion gates are evidence-based; a rejected challenger remains visible instead of being silently hidden.</p>
+  </div>
+  <span class="status status-neutral">{{ cascade.mode.replace("_", " ") }}</span>
+</header>
+
+<section class="content-grid">
+  <article class="panel">
+    <h2>Production champion</h2>
+    <dl class="definition-grid">
+      <dt>Version</dt><dd><code>{{ cascade.decision.production_champion }}</code></dd>
+      <dt>Bundle</dt><dd>{{ manifest.release if manifest else "Unavailable" }}</dd>
+      <dt>Threshold profile</dt><dd>{{ manifest.calibration_profiles.keys()|list|join(", ") if manifest else "Unavailable" }}</dd>
+      <dt>Status</dt><dd>Serving review candidates</dd>
+    </dl>
+  </article>
+  <article class="panel">
+    <h2>ONNX challenger</h2>
+    <dl class="definition-grid">
+      <dt>Version</dt><dd><code>{{ cascade.challenger.version }}</code></dd>
+      <dt>FP32</dt><dd>{{ cascade.decision.fp32_challenger.replace("_", " ") }}</dd>
+      <dt>INT8</dt><dd>{{ cascade.decision.int8_challenger }}</dd>
+      <dt>Decision</dt><dd>{{ cascade.decision.reason.replace("_", " ") }}</dd>
+    </dl>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Reliability boundary</h2>
+  <p>The FP32 challenger is retained for offline shadow replay because it missed online latency and queue gates. INT8 was rejected after rank and queue gate failures. Neither can mutate product data or promote itself.</p>
+</section>
+{% endblock %}

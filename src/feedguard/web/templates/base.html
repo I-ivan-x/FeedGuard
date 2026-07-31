@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}FeedGuard{% endblock %}</title>
+  <link rel="stylesheet" href="/ui/static/feedguard.css">
+  <script src="/ui/static/feedguard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="/ui/" aria-label="FeedGuard overview">
+      <span class="brand-mark" aria-hidden="true">FG</span>
+      <span>
+        <strong>FeedGuard</strong>
+        <small>Human-in-the-loop feed safety</small>
+      </span>
+    </a>
+    {% if principal %}
+      <nav aria-label="Primary navigation">
+        <a href="/ui/" {% if page == "overview" %}aria-current="page"{% endif %}>Overview</a>
+        <a href="/ui/reviews" {% if page == "reviews" %}aria-current="page"{% endif %}>Reviews</a>
+        <a href="/ui/patches" {% if page == "patches" %}aria-current="page"{% endif %}>Patches</a>
+        <a href="/ui/monitoring" {% if page == "monitoring" %}aria-current="page"{% endif %}>Monitoring</a>
+        <a href="/ui/releases" {% if page == "releases" %}aria-current="page"{% endif %}>Releases</a>
+        <a href="/ui/audit" {% if page == "audit" %}aria-current="page"{% endif %}>Audit</a>
+      </nav>
+      <div class="session">
+        <span class="role-badge">{{ principal.role.value }}</span>
+        <form action="/ui/logout" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf_token }}">
+          <button class="button button-quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  <main id="main-content" class="page-shell" tabindex="-1">
+    {% if flash %}
+      <div class="notice notice-{{ flash.kind }}" role="status" tabindex="-1" data-autofocus>
+        <strong>{{ "Success" if flash.kind == "success" else "Action blocked" }}.</strong>
+        {{ flash.message }}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <span>Policy {{ policy_version }}</span>
+    <span>Local single-instance reference deployment</span>
+  </footer>
+</body>
+</html>

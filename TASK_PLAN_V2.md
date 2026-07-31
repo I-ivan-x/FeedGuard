@@ -514,14 +514,14 @@ Checkpoint A 审核：
 
 ### M3：Web 审核控制台（6–8h）
 
-- [ ] 实现 session login、角色映射、CSRF 和 logout。
-- [ ] 实现 overview、reviews、review detail、patches 页面。
-- [ ] 实现 monitoring、releases、audit 页面。
-- [ ] 展示 threshold/profile、champion/challenger、priority reason 和 abstention。
-- [ ] 为危险操作添加明确确认与结果状态。
-- [ ] 完成 keyboard/focus/label/contrast 基线检查。
-- [ ] 添加关键浏览器 E2E：登录、审核、幂等、patch approve/apply、权限拒绝。
-- [ ] 添加截图并更新 demo 文档。
+- [x] 实现 session login、角色映射、CSRF 和 logout。
+- [x] 实现 overview、reviews、review detail、patches 页面。
+- [x] 实现 monitoring、releases、audit 页面。
+- [x] 展示 threshold/profile、champion/challenger、priority reason 和 abstention。
+- [x] 为危险操作添加明确确认与结果状态。
+- [x] 完成 keyboard/focus/label/contrast 基线检查。
+- [x] 添加关键浏览器 E2E：登录、审核、幂等、patch approve/apply、权限拒绝。
+- [x] 添加截图并更新 demo 文档。
 
 完成标准：
 

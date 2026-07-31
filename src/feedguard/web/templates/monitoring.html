@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Monitoring · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Evidence quality and drift</p>
+    <h1>Monitoring gates</h1>
+    <p>Insufficient sample sizes stay explicit; the console never presents unstable estimates as conclusions.</p>
+  </div>
+  <span class="status status-warning">{{ drift_status.replace("_", " ") }}</span>
+</header>
+
+<section class="metric-grid">
+  <article class="metric-card"><span>Binary labels</span><strong>{{ quality.binary_label_count }}</strong><small>minimum {{ quality.minimum_required }}</small></article>
+  <article class="metric-card"><span>Duplicate</span><strong>{{ quality.duplicate_count }}</strong><small>latest decisions only</small></article>
+  <article class="metric-card"><span>Not duplicate</span><strong>{{ quality.not_duplicate_count }}</strong><small>latest decisions only</small></article>
+  <article class="metric-card"><span>Unsure</span><strong>{{ quality.unsure_count }}</strong><small>excluded from binary denominator</small></article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <h2>Feedback quality</h2>
+    {% if quality.observed_review_duplicate_rate is none %}
+      <p class="notice notice-warning"><strong>Insufficient data.</strong> No stable duplicate-rate conclusion is reported.</p>
+    {% else %}
+      <p>Observed review duplicate rate: <strong>{{ "%.1f%%"|format(quality.observed_review_duplicate_rate * 100) }}</strong></p>
+    {% endif %}
+  </article>
+  <article class="panel">
+    <h2>Feature and score drift</h2>
+    <p class="notice notice-neutral"><strong>{{ drift_status.replace("_", " ") }}.</strong> {{ drift_message }}</p>
+    <p class="helper">PSI, Jensen–Shannon, missingness, and model-behavior windows are completed in M4.</p>
+  </article>
+</section>
+{% endblock %}

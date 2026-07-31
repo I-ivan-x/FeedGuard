@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Review {{ task.review_task_id }} · FeedGuard{% endblock %}
+{% block content %}
+<a class="back-link" href="/ui/reviews">Back to review queue</a>
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Human judgment required</p>
+    <h1>Compare the product pair</h1>
+    <p><strong>Candidate only:</strong> the model has not established that these records are duplicates.</p>
+  </div>
+  <span class="status status-neutral">{{ task.status.value }}</span>
+</header>
+
+<section class="score-strip" aria-label="Model evidence summary">
+  <div><span>Champion score</span><strong>{{ "%.4f"|format(task.champion_score) }}</strong></div>
+  <div><span>Review threshold</span><strong>{{ "%.4f"|format(task.evidence.review_threshold) }}</strong></div>
+  <div><span>Calibration</span><strong>{{ task.calibration_profile }}</strong></div>
+  <div>
+    <span>Challenger</span>
+    <strong>{{ "%.4f"|format(task.challenger_score) if task.challenger_score is not none else "Offline / unavailable" }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Why this pair is prioritized</h2>
+  <ul class="reason-list reason-list-large">
+    {% for reason in task.priority_reasons %}<li>{{ reason.replace("_", " ") }}</li>{% endfor %}
+  </ul>
+  {% if match.decision == "insufficient_duplicate_evidence" %}
+    <p class="notice notice-neutral"><strong>Abstention.</strong> Available evidence did not cross the review threshold.</p>
+  {% endif %}
+</section>
+
+<section class="comparison-grid" aria-label="Product field comparison">
+  <article class="panel">
+    <p class="eyebrow">Incoming feed item</p>
+    <h2>{{ query.title or "Untitled product" }}</h2>
+    <dl class="definition-grid">
+      <dt>Offer ID</dt><dd><code>{{ query.offer_id }}</code></dd>
+      <dt>Brand</dt><dd>{{ query.brand or "Missing" }}</dd>
+      <dt>Description</dt><dd>{{ query.description or "Missing" }}</dd>
+      <dt>GTIN</dt><dd>{{ query.gtin or "Not provided" }}</dd>
+      <dt>Price</dt><dd>{{ query.price.value ~ " " ~ query.price.currency if query.price else "Not provided" }}</dd>
+    </dl>
+  </article>
+  <article class="panel">
+    <p class="eyebrow">Catalog candidate snapshot</p>
+    <h2>{{ catalog.title or "Untitled catalog record" }}</h2>
+    <dl class="definition-grid">
+      <dt>Catalog ID</dt><dd><code>{{ catalog.id or task.catalog_id }}</code></dd>
+      <dt>Brand</dt><dd>{{ catalog.brand or "Missing" }}</dd>
+      <dt>Description</dt><dd>{{ catalog.description or "Missing" }}</dd>
+      <dt>Cluster</dt><dd>{{ catalog.cluster_id or "Not provided" }}</dd>
+      <dt>Price</dt><dd>{{ (catalog.price ~ " " ~ catalog.priceCurrency) if catalog.price else "Not provided" }}</dd>
+    </dl>
+  </article>
+</section>
+
+<section class="content-grid">
+  <form class="panel decision-form" action="/ui/reviews/{{ task.review_task_id }}/decisions" method="post">
+    <h2>Record human judgment</h2>
+    <p class="helper">A correction appends a superseding decision; earlier decisions stay intact.</p>
+    <fieldset>
+      <legend>Decision</legend>
+      <label class="choice"><input type="radio" name="label" value="DUPLICATE" required> Duplicate</label>
+      <label class="choice"><input type="radio" name="label" value="NOT_DUPLICATE"> Not duplicate</label>
+      <label class="choice"><input type="radio" name="label" value="UNSURE"> Unsure</label>
+    </fieldset>
+    <label for="reason-code">Reason</label>
+    <select id="reason-code" name="reason_code" required>
+      {% for code in reason_codes %}<option value="{{ code }}">{{ code.replace("_", " ") }}</option>{% endfor %}
+    </select>
+    <label for="note">Optional note <span class="helper">(maximum 1,000 characters)</span></label>
+    <textarea id="note" name="note" maxlength="1000" rows="4"></textarea>
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    <button class="button button-primary" type="submit">Save review decision</button>
+    <p class="safety-note">This action closes the task only. It cannot merge, delete, or modify catalog data.</p>
+  </form>
+
+  <article class="panel">
+    <h2>Decision history</h2>
+    {% if decisions %}
+      <ol class="timeline">
+        {% for decision in decisions %}
+        <li>
+          <strong>{{ decision.label.value }}</strong>
+          <span>{{ decision.reason_code.replace("_", " ") }}</span>
+          <small>{{ decision.actor }} · {{ decision.created_at }}</small>
+          {% if decision.note %}<p>{{ decision.note }}</p>{% endif %}
+          {% if decision.supersedes_decision_id %}<code>supersedes {{ decision.supersedes_decision_id }}</code>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="empty-state">No human decision has been recorded.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Safe patches · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Approval-gated remediation</p>
+    <h1>Safe brand patches</h1>
+    <p>Only evidence-backed brand corrections are writable. Merge, delete, GTIN, price, and availability stay denied.</p>
+  </div>
+</header>
+
+{% if patches %}
+<div class="card-stack">
+  {% for item in patches %}
+  {% set patch = item.row %}
+  <article class="panel patch-card">
+    <header>
+      <div>
+        <h2>{{ patch.offer_id }} · {{ patch.field_name }}</h2>
+        <code>{{ patch.patch_id }}</code>
+      </div>
+      <span class="status status-neutral">{{ patch.status }}</span>
+    </header>
+    <div class="change-preview" aria-label="Proposed value change">
+      <div><span>Before</span><strong>{{ patch.before_value or "Missing" }}</strong></div>
+      <div><span>After</span><strong>{{ patch.after_value }}</strong></div>
+      <div><span>Expected revision</span><strong>{{ patch.expected_revision }}</strong></div>
+    </div>
+    {% if item.can_approve %}
+    <form action="/ui/patches/{{ patch.patch_id }}/approve" method="post">
+      <label for="reason-{{ patch.patch_id }}">Approval reason</label>
+      <input id="reason-{{ patch.patch_id }}" name="reason" minlength="3" maxlength="1000" required>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="idempotency_key" value="{{ item.approval_idempotency_key }}">
+      <button class="button button-secondary" type="submit">Approve proposal</button>
+    </form>
+    {% elif item.can_apply %}
+    <form action="/ui/patches/{{ patch.patch_id }}/apply" method="post">
+      <label class="choice confirmation">
+        <input type="checkbox" name="confirmation" value="APPLY" required>
+        I reviewed the before/after values and want to apply this patch.
+      </label>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="idempotency_key" value="{{ item.idempotency_key }}">
+      <button class="button button-primary" type="submit">Apply and verify</button>
+    </form>
+    {% elif item.can_rollback %}
+    <form action="/ui/patches/{{ patch.patch_id }}/rollback" method="post">
+      <label class="choice confirmation">
+        <input type="checkbox" name="confirmation" value="ROLLBACK" required>
+        I understand rollback creates a compensating revision.
+      </label>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="idempotency_key" value="{{ item.idempotency_key }}">
+      <button class="button button-danger" type="submit">Roll back failed patch</button>
+    </form>
+    {% elif principal.role.value == "reviewer" and patch.status in ["PROPOSED", "APPROVED"] %}
+      <p class="notice notice-neutral"><strong>Read only.</strong> Reviewer accounts cannot approve or apply patches.</p>
+    {% else %}
+      <p class="helper">No action is available in the current state for your role.</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="empty-state">No patch proposals have been created.</div>
+{% endif %}
+{% endblock %}

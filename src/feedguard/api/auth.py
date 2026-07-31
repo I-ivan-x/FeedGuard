@@ -20,14 +20,18 @@ class Principal:
 def authenticate(
     x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
 ) -> Principal:
+    return principal_from_api_key(x_api_key)
+
+
+def principal_from_api_key(api_key: str | None) -> Principal:
     operator_key = os.getenv("FEEDGUARD_OPERATOR_KEY", "dev-operator-key")
     admin_key = os.getenv("FEEDGUARD_ADMIN_KEY", "dev-admin-key")
     reviewer_key = os.getenv("FEEDGUARD_REVIEWER_KEY", "dev-reviewer-key")
-    if x_api_key and secrets.compare_digest(x_api_key, admin_key):
+    if api_key and secrets.compare_digest(api_key, admin_key):
         return Principal(actor="admin-api-key", role=Role.ADMIN)
-    if x_api_key and secrets.compare_digest(x_api_key, operator_key):
+    if api_key and secrets.compare_digest(api_key, operator_key):
         return Principal(actor="operator-api-key", role=Role.OPERATOR)
-    if x_api_key and secrets.compare_digest(x_api_key, reviewer_key):
+    if api_key and secrets.compare_digest(api_key, reviewer_key):
         return Principal(actor="reviewer-api-key", role=Role.REVIEWER)
     raise FeedGuardError(
         "authentication_required",

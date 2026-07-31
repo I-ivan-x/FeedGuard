@@ -1,0 +1,71 @@
+{
+  "checkpoint": "B-product-loop",
+  "status": "passed",
+  "scope": [
+    "M2 review feedback loop",
+    "M3 server-rendered operations console"
+  ],
+  "product_review": {
+    "priority_reasons_visible": true,
+    "score_is_described_as_ranking_not_verdict": true,
+    "threshold_and_calibration_profile_visible": true,
+    "champion_and_challenger_state_visible": true,
+    "abstention_visible": true,
+    "feedback_lineage_reproducible": true,
+    "swagger_required_for_core_demo": false
+  },
+  "security": {
+    "signed_session_cookie": true,
+    "http_only": true,
+    "same_site": "strict",
+    "fixed_session_lifetime_minutes": 60,
+    "csrf_on_business_mutations": true,
+    "idempotency_on_business_mutations": true,
+    "reviewer_patch_controls_hidden": true,
+    "reviewer_patch_mutation_server_denied": true,
+    "dangerous_action_confirmation": "required checkbox plus server-side value check"
+  },
+  "accessibility": {
+    "skip_link": true,
+    "semantic_landmarks": true,
+    "visible_labels": true,
+    "status_not_color_only": true,
+    "focus_visible_ring_px": 3,
+    "minimum_interactive_target_px": 44,
+    "reduced_motion_supported": true,
+    "desktop_width_checked_px": 1440,
+    "mobile_width_checked_px": 375,
+    "mobile_page_horizontal_overflow": false,
+    "contrast_ratios": {
+      "foreground_on_surface": 14.85,
+      "muted_on_surface": 6.22,
+      "teal_action_on_white": 5.47,
+      "navy_on_white": 11.2,
+      "danger_on_white": 6.57,
+      "warning_on_warning_surface": 6.38,
+      "success_on_success_surface": 6.55
+    }
+  },
+  "browser_e2e": {
+    "operator_login": "passed",
+    "review_decision": "passed",
+    "patch_approval": "passed",
+    "patch_apply_and_verify": "passed",
+    "reviewer_read_only_boundary": "passed",
+    "console_errors_or_warnings": 0
+  },
+  "screenshots": [
+    "reports/screenshots/v2-overview.png",
+    "reports/screenshots/v2-overview-mobile.png",
+    "reports/screenshots/v2-review-detail.png",
+    "reports/screenshots/v2-patch-verified.png"
+  ],
+  "verification": {
+    "ruff": "passed",
+    "mypy_strict": "passed",
+    "pytest_tests": 62,
+    "pytest_status": "passed",
+    "coverage_percent": 82.76,
+    "coverage_gate_percent": 75
+  }
+}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from threading import Lock
 from typing import Any
 from uuid import UUID
 
@@ -50,14 +51,74 @@ def _ensure_transition(current: PatchStatus, target: PatchStatus) -> None:
         ) from exc
 
 
+def _execution_replay(
+    session: Any,
+    *,
+    idempotency_key: str,
+    patch_id: UUID,
+    action: str,
+) -> PatchResponse | None:
+    replay = session.scalar(
+        select(PatchExecutionRow).where(PatchExecutionRow.idempotency_key == idempotency_key)
+    )
+    if replay is None:
+        return None
+    if replay.patch_id != str(patch_id) or replay.action != action:
+        raise ConflictError(
+            "idempotency_scope_conflict",
+            "Idempotency-Key was already used for a different patch operation",
+        )
+    payload = json.loads(replay.result_json)
+    payload["idempotent_replay"] = True
+    return PatchResponse.model_validate(payload)
+
+
 class PatchService:
     def __init__(self, database: Database) -> None:
         self.database = database
+        self._operation_lock = Lock()
 
-    def approve(self, patch_id: UUID, *, actor: str, role: Role, reason: str) -> PatchResponse:
+    def approve(
+        self,
+        patch_id: UUID,
+        *,
+        actor: str,
+        role: Role,
+        reason: str,
+        idempotency_key: str | None = None,
+    ) -> PatchResponse:
+        with self._operation_lock:
+            return self._approve_serialized(
+                patch_id,
+                actor=actor,
+                role=role,
+                reason=reason,
+                idempotency_key=idempotency_key,
+            )
+
+    def _approve_serialized(
+        self,
+        patch_id: UUID,
+        *,
+        actor: str,
+        role: Role,
+        reason: str,
+        idempotency_key: str | None,
+    ) -> PatchResponse:
         if role not in {Role.OPERATOR, Role.ADMIN}:
             raise PolicyDeniedError("operator or admin role is required")
+        if idempotency_key is not None and (not idempotency_key or len(idempotency_key) > 256):
+            raise PolicyDeniedError("a bounded Idempotency-Key is required")
         with self.database.session() as session:
+            if idempotency_key is not None:
+                replay = _execution_replay(
+                    session,
+                    idempotency_key=idempotency_key,
+                    patch_id=patch_id,
+                    action="approve",
+                )
+                if replay is not None:
+                    return replay
             patch = session.get(PatchRow, str(patch_id))
             if patch is None:
                 raise NotFoundError("patch", str(patch_id))
@@ -78,8 +139,19 @@ class PatchService:
                     ruleset_version=str(RULESET["version"]),
                 )
             )
+            response = _response(patch)
+            if idempotency_key is not None:
+                session.add(
+                    PatchExecutionRow(
+                        patch_id=patch.patch_id,
+                        action="approve",
+                        idempotency_key=idempotency_key,
+                        actor=actor,
+                        result_json=response.model_dump_json(),
+                    )
+                )
             session.commit()
-            return _response(patch)
+            return response
 
     def apply(
         self,
@@ -90,20 +162,37 @@ class PatchService:
         idempotency_key: str,
         force_verification_failure: bool = False,
     ) -> PatchResponse:
+        with self._operation_lock:
+            return self._apply_serialized(
+                patch_id,
+                actor=actor,
+                role=role,
+                idempotency_key=idempotency_key,
+                force_verification_failure=force_verification_failure,
+            )
+
+    def _apply_serialized(
+        self,
+        patch_id: UUID,
+        *,
+        actor: str,
+        role: Role,
+        idempotency_key: str,
+        force_verification_failure: bool,
+    ) -> PatchResponse:
         if role not in {Role.OPERATOR, Role.ADMIN}:
             raise PolicyDeniedError("operator or admin role is required")
         if not idempotency_key or len(idempotency_key) > 256:
             raise PolicyDeniedError("a bounded Idempotency-Key is required")
         with self.database.session() as session:
-            replay = session.scalar(
-                select(PatchExecutionRow).where(
-                    PatchExecutionRow.idempotency_key == idempotency_key
-                )
+            replay = _execution_replay(
+                session,
+                idempotency_key=idempotency_key,
+                patch_id=patch_id,
+                action="apply",
             )
-            if replay:
-                payload = json.loads(replay.result_json)
-                payload["idempotent_replay"] = True
-                return PatchResponse.model_validate(payload)
+            if replay is not None:
+                return replay
             patch = session.get(PatchRow, str(patch_id))
             if patch is None:
                 raise NotFoundError("patch", str(patch_id))
@@ -245,9 +334,35 @@ class PatchService:
     def rollback(
         self, patch_id: UUID, *, actor: str, role: Role, idempotency_key: str
     ) -> PatchResponse:
+        with self._operation_lock:
+            return self._rollback_serialized(
+                patch_id,
+                actor=actor,
+                role=role,
+                idempotency_key=idempotency_key,
+            )
+
+    def _rollback_serialized(
+        self,
+        patch_id: UUID,
+        *,
+        actor: str,
+        role: Role,
+        idempotency_key: str,
+    ) -> PatchResponse:
         if role != Role.ADMIN:
             raise PolicyDeniedError("admin role is required for rollback")
+        if not idempotency_key or len(idempotency_key) > 256:
+            raise PolicyDeniedError("a bounded Idempotency-Key is required")
         with self.database.session() as session:
+            replay = _execution_replay(
+                session,
+                idempotency_key=idempotency_key,
+                patch_id=patch_id,
+                action="rollback",
+            )
+            if replay is not None:
+                return replay
             patch = session.get(PatchRow, str(patch_id))
             if patch is None:
                 raise NotFoundError("patch", str(patch_id))
@@ -257,4 +372,50 @@ class PatchService:
                     "manual rollback is allowed only after verification failure",
                     status=patch.status,
                 )
-        return self._verify_and_compensate(patch_id, actor=actor, force_failure=True)
+            product = session.get(ProductRow, patch.offer_id)
+            if product is None:
+                raise NotFoundError("product", patch.offer_id)
+            if product.revision != patch.applied_revision:
+                raise ConflictError(
+                    "rollback_revision_conflict",
+                    "product changed after failed verification",
+                    applied_revision=patch.applied_revision,
+                    actual_revision=product.revision,
+                )
+            if patch.before_snapshot_json is None:
+                raise ConflictError(
+                    "rollback_snapshot_missing",
+                    "verified before snapshot is unavailable",
+                )
+            applied = json.loads(product.payload_json)
+            rollback = json.loads(patch.before_snapshot_json)
+            rollback["revision"] = product.revision + 1
+            product.payload_json = json.dumps(rollback)
+            product.revision += 1
+            _ensure_transition(PatchStatus.VERIFICATION_FAILED, PatchStatus.ROLLED_BACK)
+            patch.status = PatchStatus.ROLLED_BACK.value
+            patch.applied_revision = product.revision
+            session.add(
+                AuditEventRow(
+                    event_type="manual_compensation_rollback",
+                    actor=actor,
+                    entity_type="product",
+                    entity_id=product.offer_id,
+                    before_json=json.dumps(applied),
+                    after_json=json.dumps(rollback),
+                    evidence_json=patch.verification_json or patch.evidence_json,
+                    ruleset_version=str(RULESET["version"]),
+                )
+            )
+            response = _response(patch)
+            session.add(
+                PatchExecutionRow(
+                    patch_id=patch.patch_id,
+                    action="rollback",
+                    idempotency_key=idempotency_key,
+                    actor=actor,
+                    result_json=response.model_dump_json(),
+                )
+            )
+            session.commit()
+            return response

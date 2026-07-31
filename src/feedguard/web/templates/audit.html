@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Audit · FeedGuard{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Mutation history</p>
+    <h1>Recent audit events</h1>
+    <p>Request credentials and sensitive headers are never rendered here.</p>
+  </div>
+  <span class="status status-warning">{{ verification_status.replace("_", " ") }}</span>
+</header>
+
+<div class="notice notice-neutral">
+  <strong>Verification status.</strong> {{ verification_message }}
+</div>
+
+{% if events %}
+<div class="table-wrap" role="region" aria-label="Recent audit events" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Entity</th><th scope="col">Ruleset</th></tr></thead>
+    <tbody>
+    {% for event in events %}
+      <tr>
+        <td>{{ event.created_at }}</td>
+        <td>{{ event.event_type.replace("_", " ") }}</td>
+        <td>{{ event.actor }}</td>
+        <td><code>{{ event.entity_type }} / {{ event.entity_id }}</code></td>
+        <td><code>{{ event.ruleset_version }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">No audit events have been written yet.</div>
+{% endif %}
+{% endblock %}
