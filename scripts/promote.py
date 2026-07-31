@@ -14,6 +14,7 @@ from mlflow.models import infer_signature
 from feedguard.matching.artifact import manifest_checksum, sha256_file
 from feedguard.matching.blocking import B0Blocker
 from feedguard.matching.bundle import MatcherBundle
+from feedguard.monitoring.promotion import build_baseline_artifact
 
 
 def _code_tree_sha256() -> str:
@@ -162,6 +163,24 @@ def promote(output: Path) -> dict[str, Any]:
         },
         "data_manifest_sha256": sha256_file(Path("data/manifest.json")),
         "files": files,
+    }
+    manifest["manifest_checksum"] = manifest_checksum(manifest)
+    (output / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    monitoring_path = output / "monitoring_baseline.json"
+    monitoring = build_baseline_artifact(
+        bundle_root=output,
+        source_path=Path("data/processed/blocking_queries.parquet"),
+        output_path=monitoring_path,
+        baseline_version="monitoring-baseline-wdc-blocking-queries-v2",
+    )
+    manifest["files"]["monitoring_baseline.json"] = sha256_file(monitoring_path)
+    manifest["monitoring_baseline"] = {
+        "path": "monitoring_baseline.json",
+        "version": monitoring["baseline_version"],
+        "checksum": monitoring["checksum"],
+        "sample_count": monitoring["sample_count"],
     }
     manifest["manifest_checksum"] = manifest_checksum(manifest)
     (output / "manifest.json").write_text(

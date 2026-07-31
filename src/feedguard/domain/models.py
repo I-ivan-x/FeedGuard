@@ -232,12 +232,17 @@ class FeedbackExport(StrictModel):
 
 class FeedbackQuality(StrictModel):
     status: DriftStatus
+    total_task_count: int = Field(ge=0)
+    reviewed_task_count: int = Field(ge=0)
     binary_label_count: int = Field(ge=0)
     unsure_count: int = Field(ge=0)
     duplicate_count: int = Field(ge=0)
     not_duplicate_count: int = Field(ge=0)
     minimum_required: int = Field(ge=1)
     observed_review_duplicate_rate: float | None = Field(default=None, ge=0.0, le=1.0)
+    queue_precision: float | None = Field(default=None, ge=0.0, le=1.0)
+    coverage: float | None = Field(default=None, ge=0.0, le=1.0)
+    confusion_matrix: dict[str, int] | None = None
 
 
 class DriftMetric(StrictModel):
@@ -246,6 +251,7 @@ class DriftMetric(StrictModel):
     threshold_warning: float | None = None
     threshold_critical: float | None = None
     status: DriftStatus
+    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class DriftReport(StrictModel):
@@ -254,6 +260,13 @@ class DriftReport(StrictModel):
     sample_count: int = Field(ge=0)
     status: DriftStatus
     metrics: list[DriftMetric]
+    baseline_checksum: str | None = None
+    window_checksum: str
+    promotion_blocked: bool
+    synthetic: bool = False
+    scope_statement: str = (
+        "Local window compared with the frozen baseline; not an online statistical claim."
+    )
     created_at: datetime = Field(default_factory=utc_now)
 
 

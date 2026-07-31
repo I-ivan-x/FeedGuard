@@ -105,6 +105,17 @@ class ReviewService:
         self._decision_lock = Lock()
         self._export_lock = Lock()
 
+    def count_tasks_for_scan(self, scan_id: UUID) -> int:
+        with self.database.session() as session:
+            return int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(ReviewTaskRow)
+                    .where(ReviewTaskRow.scan_id == str(scan_id))
+                )
+                or 0
+            )
+
     def list_tasks(
         self,
         *,
@@ -263,26 +274,57 @@ class ReviewService:
     def feedback_quality(self, *, role: Role) -> FeedbackQuality:
         _require_review_role(role)
         with self.database.session() as session:
-            rows = session.scalars(
-                select(ReviewDecisionRow).join(
+            rows = session.execute(
+                select(ReviewDecisionRow, ReviewTaskRow).join(
                     ReviewTaskRow,
                     ReviewTaskRow.latest_decision_id == ReviewDecisionRow.decision_id,
                 )
             ).all()
-        duplicate_count = sum(row.label == ReviewLabel.DUPLICATE.value for row in rows)
-        not_duplicate_count = sum(row.label == ReviewLabel.NOT_DUPLICATE.value for row in rows)
-        unsure_count = sum(row.label == ReviewLabel.UNSURE.value for row in rows)
+            total_tasks = int(session.scalar(select(func.count()).select_from(ReviewTaskRow)) or 0)
+        duplicate_count = sum(
+            decision.label == ReviewLabel.DUPLICATE.value for decision, _task in rows
+        )
+        not_duplicate_count = sum(
+            decision.label == ReviewLabel.NOT_DUPLICATE.value for decision, _task in rows
+        )
+        unsure_count = sum(decision.label == ReviewLabel.UNSURE.value for decision, _task in rows)
         binary_count = duplicate_count + not_duplicate_count
         minimum = int(MONITORING_CONFIG["minimum_feedback_labels"])
         rate = duplicate_count / binary_count if binary_count >= minimum else None
+        confusion = {"tp": 0, "fp": 0, "tn": 0, "fn": 0}
+        for decision, task in rows:
+            if decision.label == ReviewLabel.UNSURE.value:
+                continue
+            evidence = json.loads(task.evidence_json)
+            predicted_duplicate = (
+                evidence.get("match_snapshot", {}).get("decision") == "review_candidate"
+            )
+            actual_duplicate = decision.label == ReviewLabel.DUPLICATE.value
+            if predicted_duplicate and actual_duplicate:
+                confusion["tp"] += 1
+            elif predicted_duplicate:
+                confusion["fp"] += 1
+            elif actual_duplicate:
+                confusion["fn"] += 1
+            else:
+                confusion["tn"] += 1
+        stable = binary_count >= minimum
+        predicted_positive = confusion["tp"] + confusion["fp"]
+        precision = confusion["tp"] / predicted_positive if stable and predicted_positive else None
+        coverage = binary_count / total_tasks if stable and total_tasks else None
         return FeedbackQuality(
             status=DriftStatus.OK if rate is not None else DriftStatus.INSUFFICIENT_DATA,
+            total_task_count=total_tasks,
+            reviewed_task_count=len(rows),
             binary_label_count=binary_count,
             unsure_count=unsure_count,
             duplicate_count=duplicate_count,
             not_duplicate_count=not_duplicate_count,
             minimum_required=minimum,
             observed_review_duplicate_rate=rate,
+            queue_precision=precision,
+            coverage=coverage,
+            confusion_matrix=confusion if stable else None,
         )
 
     def export_feedback(

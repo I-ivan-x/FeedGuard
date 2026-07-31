@@ -18,6 +18,8 @@ from feedguard.config import V2_POLICY
 from feedguard.domain.errors import FeedGuardError
 from feedguard.domain.models import (
     ApprovalRequest,
+    DriftReport,
+    DriftStatus,
     ErrorBody,
     ErrorResponse,
     FeedbackExport,
@@ -33,7 +35,9 @@ from feedguard.domain.models import (
     ScanResult,
 )
 from feedguard.matching.artifact import ArtifactIncompatible, ProductionBundle
+from feedguard.monitoring.service import MonitoringService
 from feedguard.observability.metrics import Metrics
+from feedguard.observability.time import elapsed_seconds
 from feedguard.persistence.database import Database
 from feedguard.services.patches import PatchService
 from feedguard.services.reviews import ReviewService
@@ -76,6 +80,7 @@ def create_app(
     database: Database | None = None,
     bundle_root: Path | None = None,
     feedback_export_root: Path | None = None,
+    monitoring_baseline_path: Path | None = None,
     ui_session_secret: str | None = None,
 ) -> FastAPI:
     db = database or Database(os.getenv("FEEDGUARD_DB_URL", "sqlite:///data/feedguard.db"))
@@ -101,6 +106,16 @@ def create_app(
         db,
         feedback_export_root
         or Path(os.getenv("FEEDGUARD_FEEDBACK_EXPORT_DIR", "data/feedback_exports")),
+    )
+    monitoring_service = MonitoringService(
+        db,
+        monitoring_baseline_path
+        or Path(
+            os.getenv(
+                "FEEDGUARD_MONITORING_BASELINE",
+                "artifacts/monitoring/monitoring_baseline.json",
+            )
+        ),
     )
 
     app = FastAPI(
@@ -131,12 +146,15 @@ def create_app(
     app.state.degraded_reason = degraded_reason
     app.state.metrics = metrics
     app.state.review_service = review_service
+    app.state.monitoring_service = monitoring_service
     app.include_router(
         build_ui_router(
             database=db,
             bundle=bundle,
             review_service=review_service,
             patch_service=patch_service,
+            monitoring_service=monitoring_service,
+            metrics=metrics,
         )
     )
 
@@ -194,10 +212,17 @@ def create_app(
             raise
         metrics.scan_requests.labels(outcome="success").inc()
         metrics.scan_latency.observe(time.perf_counter() - started)
+        metrics.review_tasks.inc(review_service.count_tasks_for_scan(result.scan_id))
         for matches in result.matches.values():
             for match in matches:
                 metrics.match_scores.observe(match.score)
                 metrics.match_decisions.labels(decision=match.decision.value).inc()
+                if match.model_disagreement:
+                    metrics.model_disagreements.inc()
+                if match.challenger_status in {"error", "fallback"}:
+                    metrics.challenger_events.labels(outcome=match.challenger_status).inc()
+        if result.model_status_reason:
+            metrics.challenger_events.labels(outcome=result.model_status_reason).inc()
         return result
 
     @app.get(
@@ -342,13 +367,22 @@ def create_app(
         principal: PrincipalDependency,
         idempotency_key: IdempotencyHeader = None,
     ) -> ReviewDecision:
-        return review_service.decide(
+        task = review_service.get_task(review_task_id, role=principal.role)
+        response = review_service.decide(
             review_task_id,
             payload,
             actor=principal.actor,
             role=principal.role,
             idempotency_key=idempotency_key or "",
         )
+        if not response.idempotent_replay:
+            metrics.review_decisions.labels(label=response.label.value).inc()
+            if response.label == ReviewLabel.UNSURE:
+                metrics.review_unsure.inc()
+            age = elapsed_seconds(task.created_at)
+            metrics.review_queue_age.observe(age)
+            metrics.review_decision_latency.observe(age)
+        return response
 
     @app.get(
         "/v2/feedback/quality",
@@ -356,7 +390,9 @@ def create_app(
         tags=["v2 additions"],
     )
     def feedback_quality(principal: PrincipalDependency) -> FeedbackQuality:
-        return review_service.feedback_quality(role=principal.role)
+        quality = review_service.feedback_quality(role=principal.role)
+        metrics.feedback_sample_size.set(quality.binary_label_count)
+        return quality
 
     @app.post(
         "/v2/feedback/exports",
@@ -383,6 +419,21 @@ def create_app(
         principal: PrincipalDependency,
     ) -> FeedbackExport:
         return review_service.get_export(export_id, role=principal.role)
+
+    @app.get(
+        "/v2/monitoring/drift",
+        response_model=DriftReport,
+        tags=["v2 additions"],
+    )
+    def monitoring_drift(principal: PrincipalDependency) -> DriftReport:
+        _ = principal
+        report = monitoring_service.current_report()
+        for status in DriftStatus:
+            metrics.drift_status.labels(status=status.value).set(
+                1 if status == report.status else 0
+            )
+        metrics.drift_window_size.set(report.sample_count)
+        return report
 
     @app.get("/health/live")
     def live() -> dict[str, str]:

@@ -1,0 +1,64 @@
+{
+  "checkpoint": "M4-drift-and-quality-monitoring",
+  "status": "passed",
+  "baseline": {
+    "version": "monitoring-baseline-wdc-blocking-queries-v2",
+    "source": "real WDC blocking query split",
+    "sample_count": 556,
+    "checksum": "630c436dce93b6ad8fa89ef070a68327fbec224bcc1add6347237a7146301186",
+    "included_in_promotion_bundle_manifest": true
+  },
+  "drift_contract": {
+    "metrics": [
+      "PSI",
+      "Jensen-Shannon divergence",
+      "missingness absolute change",
+      "review candidate rate",
+      "champion/challenger disagreement rate",
+      "fallback rate"
+    ],
+    "states": [
+      "INSUFFICIENT_DATA",
+      "OK",
+      "WARNING",
+      "CRITICAL"
+    ],
+    "baseline_and_window_checksummed": true,
+    "minimum_window_size": 100,
+    "automatic_promotion_fails_closed": true,
+    "rules_diagnosis_remains_available": true,
+    "synthetic_scope_statement": "Synthetic perturbation verifies monitoring response only; it is not evidence of real production drift."
+  },
+  "feedback_quality": {
+    "minimum_binary_labels": 50,
+    "latest_non_unsure_decision_only": true,
+    "confusion_matrix": true,
+    "queue_precision": true,
+    "coverage": true,
+    "insufficient_sample_has_no_pseudo_precision": true
+  },
+  "surfaces": {
+    "api": "/v2/monitoring/drift",
+    "prometheus": true,
+    "web_console": "/ui/monitoring",
+    "persisted_drift_window": true
+  },
+  "tests": {
+    "no_drift": "passed",
+    "synthetic_drift": "passed",
+    "small_window": "passed",
+    "missing_baseline": "passed",
+    "invalid_baseline_checksum": "passed",
+    "promotion_gate": "passed",
+    "feedback_quality_gate": "passed"
+  },
+  "verification": {
+    "promotion_smoke": "passed",
+    "ruff": "passed",
+    "mypy_strict": "passed",
+    "pytest_tests": 70,
+    "pytest_status": "passed",
+    "coverage_percent": 83.18,
+    "coverage_gate_percent": 80
+  }
+}

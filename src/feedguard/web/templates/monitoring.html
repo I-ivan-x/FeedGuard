@@ -7,7 +7,9 @@
     <h1>Monitoring gates</h1>
     <p>Insufficient sample sizes stay explicit; the console never presents unstable estimates as conclusions.</p>
   </div>
-  <span class="status status-warning">{{ drift_status.replace("_", " ") }}</span>
+  <span class="status status-{{ 'ok' if drift.status.value == 'OK' else 'warning' }}">
+    {{ drift.status.value.replace("_", " ") }}
+  </span>
 </header>
 
 <section class="metric-grid">
@@ -24,12 +26,41 @@
       <p class="notice notice-warning"><strong>Insufficient data.</strong> No stable duplicate-rate conclusion is reported.</p>
     {% else %}
       <p>Observed review duplicate rate: <strong>{{ "%.1f%%"|format(quality.observed_review_duplicate_rate * 100) }}</strong></p>
+      <dl class="definition-grid">
+        <dt>Queue precision</dt><dd>{{ "%.1f%%"|format(quality.queue_precision * 100) if quality.queue_precision is not none else "No predicted positives" }}</dd>
+        <dt>Coverage</dt><dd>{{ "%.1f%%"|format(quality.coverage * 100) }}</dd>
+        <dt>Confusion matrix</dt><dd><code>{{ quality.confusion_matrix }}</code></dd>
+      </dl>
     {% endif %}
   </article>
   <article class="panel">
-    <h2>Feature and score drift</h2>
-    <p class="notice notice-neutral"><strong>{{ drift_status.replace("_", " ") }}.</strong> {{ drift_message }}</p>
-    <p class="helper">PSI, Jensen–Shannon, missingness, and model-behavior windows are completed in M4.</p>
+    <h2>Local drift window</h2>
+    <dl class="definition-grid">
+      <dt>Baseline</dt><dd><code>{{ drift.baseline_version }}</code></dd>
+      <dt>Window</dt><dd><code>{{ drift.window_version }}</code></dd>
+      <dt>Sample size</dt><dd>{{ drift.sample_count }}</dd>
+      <dt>Promotion</dt><dd>{{ "Blocked" if drift.promotion_blocked else "Eligible for other gates" }}</dd>
+    </dl>
+    <p class="helper">{{ drift.scope_statement }}</p>
   </article>
+</section>
+
+<section class="panel">
+  <h2>Feature, score, missingness, and behavior metrics</h2>
+  <div class="table-wrap" role="region" aria-label="Drift metrics" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Context</th></tr></thead>
+      <tbody>
+      {% for metric in drift.metrics %}
+        <tr>
+          <td><code>{{ metric.name }}</code></td>
+          <td>{{ "%.4f"|format(metric.value) if metric.value is not none else "Not reported" }}</td>
+          <td><span class="status status-{{ 'ok' if metric.status.value == 'OK' else 'warning' }}">{{ metric.status.value.replace("_", " ") }}</span></td>
+          <td>{{ metric.details.reason if metric.details.reason else "Compared with versioned thresholds" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}

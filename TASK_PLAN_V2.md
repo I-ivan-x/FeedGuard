@@ -540,13 +540,13 @@ Checkpoint A 审核：
 
 ### M4：Drift 与质量监控（4–5h）
 
-- [ ] promotion 生成 monitoring baseline。
-- [ ] 实现 PSI、JSD、missingness 和行为变化指标。
-- [ ] 实现 INSUFFICIENT_DATA/OK/WARNING/CRITICAL 状态。
-- [ ] 实现 feedback quality 和样本量门禁。
-- [ ] 暴露 API、Prometheus 指标和 UI 摘要。
-- [ ] 添加 no-drift、synthetic drift、small-window、missing-baseline 测试。
-- [ ] 明确 synthetic drift 只验证系统响应，不代表真实线上漂移。
+- [x] promotion 生成 monitoring baseline。
+- [x] 实现 PSI、JSD、missingness 和行为变化指标。
+- [x] 实现 INSUFFICIENT_DATA/OK/WARNING/CRITICAL 状态。
+- [x] 实现 feedback quality 和样本量门禁。
+- [x] 暴露 API、Prometheus 指标和 UI 摘要。
+- [x] 添加 no-drift、synthetic drift、small-window、missing-baseline 测试。
+- [x] 明确 synthetic drift 只验证系统响应，不代表真实线上漂移。
 
 完成标准：
 

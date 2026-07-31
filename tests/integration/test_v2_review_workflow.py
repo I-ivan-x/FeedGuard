@@ -131,15 +131,17 @@ def test_review_decisions_are_append_only_idempotent_and_safe(review_system) -> 
         "/v2/feedback/quality",
         headers={"X-API-Key": "dev-reviewer-key"},
     ).json()
-    assert quality == {
-        "status": "INSUFFICIENT_DATA",
-        "binary_label_count": 1,
-        "unsure_count": 0,
-        "duplicate_count": 0,
-        "not_duplicate_count": 1,
-        "minimum_required": 50,
-        "observed_review_duplicate_rate": None,
-    }
+    assert quality["status"] == "INSUFFICIENT_DATA"
+    assert quality["binary_label_count"] == 1
+    assert quality["reviewed_task_count"] == 1
+    assert quality["unsure_count"] == 0
+    assert quality["duplicate_count"] == 0
+    assert quality["not_duplicate_count"] == 1
+    assert quality["minimum_required"] == 50
+    assert quality["observed_review_duplicate_rate"] is None
+    assert quality["queue_precision"] is None
+    assert quality["coverage"] is None
+    assert quality["confusion_matrix"] is None
     with database.session() as session:
         assert session.scalar(select(func.count()).select_from(ReviewDecisionRow)) == 2
         forbidden = session.scalars(
@@ -341,6 +343,7 @@ def test_openapi_separates_v2_review_contract(review_system) -> None:
         "/v2/feedback/quality",
         "/v2/feedback/exports",
         "/v2/feedback/exports/{export_id}",
+        "/v2/monitoring/drift",
     } <= set(document["paths"])
     assert document["paths"]["/v1/scans"]["post"]["tags"] == ["v1 compatibility"]
     assert document["paths"]["/v2/reviews"]["get"]["tags"] == ["v2 additions"]

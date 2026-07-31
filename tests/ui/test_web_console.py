@@ -163,6 +163,7 @@ def test_review_ui_csrf_idempotency_and_append_only_correction(web_console) -> N
         follow_redirects=True,
     )
     assert "invalid or missing CSRF token" in rejected.text
+    assert "feedguard_ui_csrf_denials_total 1.0" in client.get("/metrics").text
 
     detail = client.get(f"/ui/reviews/{task_id}")
     saved = client.post(
@@ -177,6 +178,7 @@ def test_review_ui_csrf_idempotency_and_append_only_correction(web_console) -> N
         follow_redirects=True,
     )
     assert "No merge, delete, or catalog mutation was created" in saved.text
+    assert 'feedguard_review_decisions_total{label="DUPLICATE"} 1.0' in client.get("/metrics").text
 
     replay_page = client.get(f"/ui/reviews/{task_id}")
     replay = client.post(

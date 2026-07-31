@@ -16,6 +16,7 @@ from feedguard.api.auth import Principal, principal_from_api_key
 from feedguard.config import CASCADE_CONFIG, V2_POLICY
 from feedguard.domain.errors import FeedGuardError
 from feedguard.domain.models import (
+    DriftStatus,
     PatchStatus,
     ReviewDecisionRequest,
     ReviewLabel,
@@ -23,6 +24,9 @@ from feedguard.domain.models import (
     Role,
 )
 from feedguard.matching.artifact import ProductionBundle
+from feedguard.monitoring.service import MonitoringService
+from feedguard.observability.metrics import Metrics
+from feedguard.observability.time import elapsed_seconds
 from feedguard.persistence.database import Database
 from feedguard.persistence.models import (
     AuditEventRow,
@@ -103,7 +107,14 @@ def _principal_or_redirect(request: Request) -> Principal | RedirectResponse:
     return principal if principal is not None else _login_redirect(request)
 
 
-def _action_error(request: Request, exc: FeedGuardError, target: str) -> RedirectResponse:
+def _action_error(
+    request: Request,
+    exc: FeedGuardError,
+    target: str,
+    metrics: Metrics,
+) -> RedirectResponse:
+    if exc.code == "policy_denied" and "CSRF" in exc.message:
+        metrics.ui_csrf_denials.inc()
     _flash(request, "error", f"{exc.code}: {exc.message}")
     return RedirectResponse(target, status_code=303)
 
@@ -114,6 +125,8 @@ def build_ui_router(
     bundle: ProductionBundle | None,
     review_service: ReviewService,
     patch_service: PatchService,
+    monitoring_service: MonitoringService,
+    metrics: Metrics,
 ) -> APIRouter:
     router = APIRouter(include_in_schema=False)
 
@@ -140,6 +153,7 @@ def build_ui_router(
             require_csrf(request, csrf)
             principal = principal_from_api_key(api_key)
         except FeedGuardError as exc:
+            metrics.ui_auth_denials.inc()
             return _render(
                 request,
                 "login.html",
@@ -158,7 +172,7 @@ def build_ui_router(
         try:
             require_csrf(request, csrf)
         except FeedGuardError as exc:
-            return _action_error(request, exc, "/ui/")
+            return _action_error(request, exc, "/ui/", metrics)
         request.session.clear()
         return RedirectResponse("/ui/login", status_code=303)
 
@@ -259,7 +273,7 @@ def build_ui_router(
             task = review_service.get_task(review_task_id, role=principal.role)
             decisions = review_service.list_decisions(review_task_id, role=principal.role)
         except FeedGuardError as exc:
-            return _action_error(request, exc, "/ui/reviews")
+            return _action_error(request, exc, "/ui/reviews", metrics)
         return _render(
             request,
             "review_detail.html",
@@ -290,6 +304,7 @@ def build_ui_router(
         target = f"/ui/reviews/{review_task_id}"
         try:
             require_csrf(request, csrf)
+            task = review_service.get_task(review_task_id, role=principal.role)
             response = review_service.decide(
                 review_task_id,
                 ReviewDecisionRequest(
@@ -303,10 +318,17 @@ def build_ui_router(
             )
         except (FeedGuardError, ValueError) as exc:
             if isinstance(exc, FeedGuardError):
-                return _action_error(request, exc, target)
+                return _action_error(request, exc, target, metrics)
             _flash(request, "error", "Invalid review label or form value.")
             return RedirectResponse(target, status_code=303)
         rotate_csrf(request)
+        if not response.idempotent_replay:
+            metrics.review_decisions.labels(label=response.label.value).inc()
+            if response.label == ReviewLabel.UNSURE:
+                metrics.review_unsure.inc()
+            age = elapsed_seconds(task.created_at)
+            metrics.review_queue_age.observe(age)
+            metrics.review_decision_latency.observe(age)
         replay = " (idempotent replay)" if response.idempotent_replay else ""
         _flash(
             request,
@@ -377,8 +399,9 @@ def build_ui_router(
                 idempotency_key=idempotency_key,
             )
         except FeedGuardError as exc:
-            return _action_error(request, exc, "/ui/patches")
+            return _action_error(request, exc, "/ui/patches", metrics)
         rotate_csrf(request)
+        metrics.patch_operations.labels(action="approve", outcome="success").inc()
         _flash(request, "success", f"Patch approved; current state is {response.status.value}.")
         return RedirectResponse("/ui/patches", status_code=303)
 
@@ -405,8 +428,12 @@ def build_ui_router(
                 idempotency_key=idempotency_key,
             )
         except FeedGuardError as exc:
-            return _action_error(request, exc, "/ui/patches")
+            return _action_error(request, exc, "/ui/patches", metrics)
         rotate_csrf(request)
+        metrics.patch_operations.labels(action="apply", outcome="success").inc()
+        metrics.verifications.labels(
+            outcome=("passed" if response.verification.get("passed") else "failed_or_rolled_back")
+        ).inc()
         verification = (
             "verification passed"
             if response.verification.get("passed")
@@ -442,8 +469,9 @@ def build_ui_router(
                 idempotency_key=idempotency_key,
             )
         except FeedGuardError as exc:
-            return _action_error(request, exc, "/ui/patches")
+            return _action_error(request, exc, "/ui/patches", metrics)
         rotate_csrf(request)
+        metrics.patch_operations.labels(action="rollback", outcome="success").inc()
         _flash(request, "success", f"Rollback completed: {response.status.value}.")
         return RedirectResponse("/ui/patches", status_code=303)
 
@@ -453,16 +481,20 @@ def build_ui_router(
         if isinstance(principal, RedirectResponse):
             return principal
         quality = review_service.feedback_quality(role=principal.role)
+        report = monitoring_service.current_report()
+        metrics.feedback_sample_size.set(quality.binary_label_count)
+        for status in DriftStatus:
+            metrics.drift_status.labels(status=status.value).set(
+                1 if status == report.status else 0
+            )
+        metrics.drift_window_size.set(report.sample_count)
         return _render(
             request,
             "monitoring.html",
             principal=principal,
             page="monitoring",
             quality=quality,
-            drift_status="INSUFFICIENT_DATA",
-            drift_message=(
-                "No stable drift conclusion is shown until the configured minimum window is met."
-            ),
+            drift=report,
         )
 
     @router.get("/ui/releases")

@@ -166,3 +166,17 @@ class FeedbackExportRow(Base):
     checksum: Mapped[str] = mapped_column(String(64))
     idempotency_key: Mapped[str] = mapped_column(String(256), unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class DriftWindowRow(Base):
+    __tablename__ = "drift_windows"
+
+    window_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    baseline_version: Mapped[str] = mapped_column(String(128))
+    window_version: Mapped[str] = mapped_column(String(128), unique=True, index=True)
+    sample_count: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(32), index=True)
+    report_json: Mapped[str] = mapped_column(Text)
+    report_checksum: Mapped[str] = mapped_column(String(64))
+    synthetic: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
