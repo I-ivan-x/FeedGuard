@@ -38,3 +38,6 @@ def load_yaml(name: str) -> dict[str, Any]:
 POLICY = load_yaml("policy.yaml")
 RULESET = load_yaml("ruleset.yaml")
 MODEL_CONFIG = load_yaml("model.yaml")
+V2_POLICY = load_yaml("policy_v2.yaml")
+CASCADE_CONFIG = load_yaml("cascade_v2.yaml")
+MONITORING_CONFIG = load_yaml("monitoring_v2.yaml")

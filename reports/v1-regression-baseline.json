@@ -1,0 +1,48 @@
+{
+  "baseline_name": "feedguard-v1-final",
+  "git_commit": "8fd3de0",
+  "captured_at": "2026-07-31",
+  "quality_gates": {
+    "tests_passed": 42,
+    "coverage_percent": 81.32,
+    "ruff": "passed",
+    "mypy_strict": "passed"
+  },
+  "model": {
+    "matcher_version": "e1-tfidf-lr-v1",
+    "blocking_version": "b0-tfidf-char3-5-v1",
+    "unseen_pr_auc": 0.370168575401812,
+    "profile10_queue_precision": 1.0,
+    "profile10_matched_query_recall": 0.15384615384615385,
+    "threshold": 0.8915163052762597,
+    "manifest_checksum": "9247e21f3f1965e57e5e020c2cd17575e852c06dafe215e766576eea50112980"
+  },
+  "performance": {
+    "catalog_size": 5000,
+    "batch_size": 100,
+    "p50_seconds": 1.987514550000924,
+    "p95_seconds": 2.095553099999961,
+    "target_p95_seconds": 5.0
+  },
+  "deployment": {
+    "image_tag": "feedguard:v1.0.0",
+    "image_digest": "sha256:7f9d40c1bec837f87ea2d0a98b295131305b13345fadf949f6de6d5724ecba42",
+    "image_size_bytes": 175642745,
+    "runtime_user": "feedguard",
+    "torch_installed": false,
+    "sqlite_journal_mode": "wal",
+    "sqlite_busy_timeout_ms": 5000
+  },
+  "database_schema": {
+    "schema_revision": "v1-pre-alembic",
+    "tables": [
+      "products",
+      "master_records",
+      "scans",
+      "findings",
+      "patches",
+      "patch_executions",
+      "audit_events"
+    ]
+  }
+}

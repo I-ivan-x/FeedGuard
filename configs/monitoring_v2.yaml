@@ -1,0 +1,28 @@
+version: monitoring-policy-v2
+minimum_window_size: 100
+minimum_feedback_labels: 50
+window_max_rows: 5000
+thresholds:
+  psi:
+    warning: 0.20
+    critical: 0.30
+  jensen_shannon:
+    warning: 0.10
+    critical: 0.20
+  missingness_absolute_change:
+    warning: 0.10
+    critical: 0.20
+numeric_bins: 10
+tracked_numeric:
+  - title_length
+  - description_length
+  - candidate_count
+  - blocking_top_score
+  - champion_score
+  - challenger_score
+tracked_categorical:
+  - brand_known
+  - currency
+  - availability
+  - match_decision
+  - challenger_status

@@ -1,0 +1,59 @@
+version: policy-v2
+default_dry_run: true
+batch_limit: 100
+review_page_limit: 100
+feedback_export_limit: 5000
+roles:
+  reviewer:
+    - scan
+    - review_read
+    - review_decide
+    - monitoring_read
+  operator:
+    - scan
+    - review_read
+    - review_decide
+    - monitoring_read
+    - approve
+    - apply
+  admin:
+    - scan
+    - review_read
+    - review_decide
+    - feedback_export
+    - monitoring_read
+    - approve
+    - apply
+    - rollback
+    - audit_verify
+    - backup_read
+write_policy:
+  allowed_fields:
+    - brand
+  permanently_denied_fields:
+    - gtin
+    - price
+    - availability
+  permanently_denied_operations:
+    - merge
+    - delete
+    - catalog_update
+    - online_train
+    - automatic_promote
+review_labels:
+  - DUPLICATE
+  - NOT_DUPLICATE
+  - UNSURE
+review_reason_codes:
+  - exact_model_match
+  - same_product_variant
+  - different_capacity_or_size
+  - accessory_not_product
+  - conflicting_brand_or_model
+  - insufficient_evidence
+  - other
+session:
+  lifetime_minutes: 60
+  cookie_name: feedguard_session
+  same_site: strict
+  http_only: true

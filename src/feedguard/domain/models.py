@@ -18,6 +18,7 @@ class StrictModel(BaseModel):
 
 
 class Role(StrEnum):
+    REVIEWER = "reviewer"
     OPERATOR = "operator"
     ADMIN = "admin"
 
@@ -49,6 +50,25 @@ class MatchDecision(StrEnum):
     REVIEW_CANDIDATE = "review_candidate"
     INSUFFICIENT_EVIDENCE = "insufficient_duplicate_evidence"
     UNAVAILABLE_OR_UNSUPPORTED = "model_unavailable_or_unsupported"
+
+
+class ReviewTaskStatus(StrEnum):
+    OPEN = "OPEN"
+    DECIDED = "DECIDED"
+    SKIPPED = "SKIPPED"
+
+
+class ReviewLabel(StrEnum):
+    DUPLICATE = "DUPLICATE"
+    NOT_DUPLICATE = "NOT_DUPLICATE"
+    UNSURE = "UNSURE"
+
+
+class DriftStatus(StrEnum):
+    INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
+    OK = "OK"
+    WARNING = "WARNING"
+    CRITICAL = "CRITICAL"
 
 
 class Price(StrictModel):
@@ -107,6 +127,10 @@ class MatchResult(StrictModel):
     matcher_version: str
     threshold_version: str
     decision: MatchDecision
+    challenger_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    challenger_version: str | None = None
+    challenger_status: str = "not_configured"
+    model_disagreement: bool = False
     evidence: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -151,6 +175,58 @@ class PatchResponse(StrictModel):
     product_revision: int | None = None
     idempotent_replay: bool = False
     verification: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReviewTask(StrictModel):
+    review_task_id: UUID = Field(default_factory=uuid4)
+    scan_id: UUID
+    query_offer_id: str = Field(min_length=1, max_length=128)
+    catalog_id: str = Field(min_length=1, max_length=128)
+    champion_score: float = Field(ge=0.0, le=1.0)
+    champion_version: str
+    challenger_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    challenger_version: str | None = None
+    calibration_profile: str
+    priority: float = Field(ge=0.0)
+    priority_reasons: list[str] = Field(min_length=1, max_length=8)
+    evidence: dict[str, Any]
+    status: ReviewTaskStatus = ReviewTaskStatus.OPEN
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class ReviewDecisionRequest(StrictModel):
+    label: ReviewLabel
+    reason_code: str = Field(min_length=1, max_length=64)
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class ReviewDecision(StrictModel):
+    decision_id: UUID = Field(default_factory=uuid4)
+    review_task_id: UUID
+    label: ReviewLabel
+    actor: str = Field(min_length=1, max_length=128)
+    reason_code: str = Field(min_length=1, max_length=64)
+    note: str | None = Field(default=None, max_length=1000)
+    label_source: str = "HUMAN_REVIEW"
+    supersedes_decision_id: UUID | None = None
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class DriftMetric(StrictModel):
+    name: str
+    value: float | None = None
+    threshold_warning: float | None = None
+    threshold_critical: float | None = None
+    status: DriftStatus
+
+
+class DriftReport(StrictModel):
+    baseline_version: str
+    window_version: str
+    sample_count: int = Field(ge=0)
+    status: DriftStatus
+    metrics: list[DriftMetric]
+    created_at: datetime = Field(default_factory=utc_now)
 
 
 class ErrorBody(StrictModel):

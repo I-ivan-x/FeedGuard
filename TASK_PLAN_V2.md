@@ -459,13 +459,13 @@ promotion 时生成 `monitoring_baseline.json`，包含：
 
 ### M0：冻结基线与 v2 契约（2–3h）
 
-- [ ] 从 `8fd3de0` 生成 v1 regression manifest：测试数、覆盖率、模型指标、镜像 digest、DB schema。
-- [ ] 新建 `configs/v2_policy.yaml`、monitoring config 和 cascade config。
-- [ ] 固定 ReviewTask/Decision、DriftWindow、artifact v2 和 API schema。
-- [ ] 盘点 ONNX、Jinja2、Alembic、cryptography 依赖；只安装缺失项。
-- [ ] 更新环境 lock，但不升级现有 Torch/CUDA。
-- [ ] 写 ADR-002：为什么选择人机反馈 cascade，而不是 Router/LLM/微服务。
-- [ ] 创建 v2 release checklist 和 checkpoint 模板。
+- [x] 从 `8fd3de0` 生成 v1 regression manifest：测试数、覆盖率、模型指标、镜像 digest、DB schema。
+- [x] 新建 `configs/policy_v2.yaml`、monitoring config 和 cascade config。
+- [x] 固定 ReviewTask/Decision、DriftWindow、artifact v2 和 API schema。
+- [x] 盘点 ONNX、Jinja2、Alembic、cryptography 依赖；只安装缺失项。
+- [x] 更新环境 lock，但不升级现有 Torch/CUDA。
+- [x] 写 ADR-002：为什么选择人机反馈 cascade，而不是 Router/LLM/微服务。
+- [x] 创建 v2 release checklist 和 checkpoint 模板。
 
 完成标准：
 

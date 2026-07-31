@@ -1,14 +1,20 @@
 # FeedGuard direct dependency lock for the verified Windows training environment.
 # PyTorch CUDA packages are intentionally managed by the existing pytorch_env.
 accelerate==1.11.0
+alembic==1.18.5
+cryptography==48.0.1
 datasets==4.8.5
 fastapi==0.141.1
 httpx==0.28.1
 joblib==1.5.2
+itsdangerous==2.2.0
+jinja2==3.1.6
 matplotlib==3.10.7
 mlflow==3.14.0
 mypy==1.20.2
 numpy==2.0.1
+onnx==1.22.0
+onnxruntime==1.28.0
 pandas==2.3.3
 prometheus-client==0.24.1
 pyarrow==23.0.1
@@ -16,6 +22,7 @@ pydantic==2.12.4
 pytest==9.1.1
 pytest-asyncio==1.4.0
 pytest-cov==7.1.0
+python-multipart==0.0.32
 PyYAML==6.0.2
 rapidfuzz==3.14.5
 ruff==0.16.0

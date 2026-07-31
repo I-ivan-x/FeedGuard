@@ -1,0 +1,26 @@
+version: cascade-policy-v2
+mode: shadow
+champion:
+  version: e1-tfidf-lr-v1
+challenger:
+  version: e3-cross-encoder-onnx-v2
+  top_k_per_query: 2
+  max_pairs_per_batch: 200
+  model_path: artifacts/production/challenger/model.int8.onnx
+  tokenizer_path: artifacts/production/challenger/tokenizer
+  max_length: 256
+uncertainty:
+  threshold_margin: 0.08
+  include_model_disagreement: true
+  include_brand_conflict: true
+parity:
+  max_absolute_error_fp32: 0.0001
+  max_mean_absolute_error_fp32: 0.00001
+  min_top_k_rank_agreement_int8: 0.98
+release_gates:
+  blocking_recall_at_20: 0.90
+  queue_precision: 0.90
+  matched_query_recall: 0.15384615384615385
+  max_unseen_pr_auc_regression: 0.01
+  max_scan_p95_seconds: 5.0
+  max_service_image_mb: 400
