@@ -37,3 +37,17 @@ class ConflictError(FeedGuardError):
 class PolicyDeniedError(FeedGuardError):
     def __init__(self, message: str, **details: Any) -> None:
         super().__init__("policy_denied", message, status_code=403, details=details)
+
+
+class AuditChainInvalidError(FeedGuardError):
+    def __init__(self, *, first_invalid_sequence: int | None, reason: str) -> None:
+        super().__init__(
+            "audit_chain_invalid",
+            "Mutation blocked because the audit chain did not verify",
+            status_code=503,
+            details={
+                "first_invalid_sequence": first_invalid_sequence,
+                "reason": reason,
+                "read_only_diagnostics_available": True,
+            },
+        )

@@ -111,6 +111,10 @@ class AuditEventRow(Base):
     matcher_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
     ruleset_version: Mapped[str] = mapped_column(String(128))
     data_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    chain_seq: Mapped[int] = mapped_column(Integer, unique=True, index=True)
+    previous_hash: Mapped[str] = mapped_column(String(64))
+    event_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    chain_version: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
 
 

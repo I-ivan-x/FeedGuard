@@ -22,8 +22,8 @@ The preferred v2 demonstration uses the server-rendered console and does not req
    drift conclusion.
 9. Open `/ui/releases` and explain why E1 remains champion, FP32 remains offline shadow, and INT8
    was rejected.
-10. Open `/ui/audit`; distinguish the current append-only guarantee from the cryptographic chain
-    verification added in M5.
+10. Open `/ui/audit`; show the verified SHA-256 chain head and sequence. Explain that chain failure
+    keeps diagnosis readable while all supported mutations fail closed.
 
 Reference screenshots:
 

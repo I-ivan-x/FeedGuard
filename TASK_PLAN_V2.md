@@ -556,14 +556,14 @@ Checkpoint A 审核：
 
 ### M5：Migration、审计链、备份与签名（7–9h）
 
-- [ ] 引入 Alembic，建立 v1 baseline 与 v2 migration。
-- [ ] migration 前自动备份，并实现 backup verification。
-- [ ] 实现 AuditEvent hash chain、历史 backfill 和 verify CLI/API。
-- [ ] 审计断链时阻止 mutation，保持 read-only 可诊断。
-- [ ] 实现 Ed25519 manifest signing 和 public-key verification。
-- [ ] 注入 signature/key/schema/migration/audit/backup 故障。
-- [ ] 实测 v1 DB migration、v2 restart、restore 和 v1 snapshot rollback。
-- [ ] 更新 threat model 和 operations runbook。
+- [x] 引入 Alembic，建立 v1 baseline 与 v2 migration。
+- [x] migration 前自动备份，并实现 backup verification。
+- [x] 实现 AuditEvent hash chain、历史 backfill 和 verify CLI/API。
+- [x] 审计断链时阻止 mutation，保持 read-only 可诊断。
+- [x] 实现 Ed25519 manifest signing 和 public-key verification。
+- [x] 注入 signature/key/schema/migration/audit/backup 故障。
+- [x] 实测 v1 DB migration、v2 restart、restore 和 v1 snapshot rollback。
+- [x] 更新 threat model 和 operations runbook。
 
 完成标准：
 

@@ -10,10 +10,12 @@ dist/
 .coverage
 htmlcov/
 .env
+.secrets/
 
 data/raw/
 data/processed/
 data/artifacts/
+data/backups/
 mlruns/
 *.db
 *.db-shm

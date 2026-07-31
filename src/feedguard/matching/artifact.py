@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,12 @@ from typing import Any
 from feedguard.matching.blocking import B0Blocker
 from feedguard.matching.bundle import MatcherBundle
 from feedguard.matching.features import BASE_FEATURE_NAMES
+from feedguard.security.signing import (
+    SIGNATURE_FILE,
+    SignatureVerificationError,
+    load_trusted_public_keys,
+    verify_manifest_signature,
+)
 
 
 class ArtifactIncompatible(RuntimeError):
@@ -40,7 +47,12 @@ class ProductionBundle:
     matcher: MatcherBundle
 
     @classmethod
-    def load(cls, root: Path) -> ProductionBundle:
+    def load(
+        cls,
+        root: Path,
+        *,
+        trusted_public_keys: Path | None = None,
+    ) -> ProductionBundle:
         root = root.resolve()
         manifest_path = root / "manifest.json"
         if not manifest_path.exists():
@@ -51,10 +63,23 @@ class ProductionBundle:
             raise ArtifactIncompatible("manifest_invalid") from exc
         if not isinstance(manifest, dict):
             raise ArtifactIncompatible("manifest_not_object")
-        if manifest.get("bundle_schema_version") != 1:
+        schema_version = manifest.get("bundle_schema_version")
+        if schema_version not in {1, 2}:
             raise ArtifactIncompatible("bundle_schema_unsupported")
         if manifest.get("manifest_checksum") != manifest_checksum(manifest):
             raise ArtifactIncompatible("manifest_checksum_mismatch")
+        if schema_version == 2:
+            key_path = trusted_public_keys or Path(
+                os.getenv(
+                    "FEEDGUARD_TRUSTED_PUBLIC_KEYS",
+                    "configs/trusted_public_keys.json",
+                )
+            )
+            try:
+                keys = load_trusted_public_keys(key_path)
+                verify_manifest_signature(manifest, root / SIGNATURE_FILE, keys)
+            except SignatureVerificationError as exc:
+                raise ArtifactIncompatible(str(exc)) from exc
         files = manifest.get("files")
         if not isinstance(files, dict):
             raise ArtifactIncompatible("file_checksums_missing")

@@ -15,6 +15,12 @@ from feedguard.matching.artifact import manifest_checksum, sha256_file
 from feedguard.matching.blocking import B0Blocker
 from feedguard.matching.bundle import MatcherBundle
 from feedguard.monitoring.promotion import build_baseline_artifact
+from feedguard.security.signing import (
+    SIGNATURE_FILE,
+    load_private_key,
+    public_key_id,
+    write_manifest_signature,
+)
 
 
 def _code_tree_sha256() -> str:
@@ -33,7 +39,7 @@ def _code_tree_sha256() -> str:
     return digest.hexdigest()
 
 
-def promote(output: Path) -> dict[str, Any]:
+def promote(output: Path, *, signing_key: Path | None = None) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=True)
     blocking_dir = output / "blocking"
     matcher_dir = output / "matcher"
@@ -106,7 +112,7 @@ def promote(output: Path) -> dict[str, Any]:
     files = {
         path.relative_to(output).as_posix(): sha256_file(path)
         for path in sorted(item for item in output.rglob("*") if item.is_file())
-        if path.name != "manifest.json"
+        if path.name not in {"manifest.json", SIGNATURE_FILE}
     }
     experiment_metrics = json.loads(
         Path("data/artifacts/experiments/e1-tfidf-lr-v1/metrics.json").read_text(encoding="utf-8")
@@ -182,10 +188,21 @@ def promote(output: Path) -> dict[str, Any]:
         "checksum": monitoring["checksum"],
         "sample_count": monitoring["sample_count"],
     }
+    if signing_key is not None:
+        private_key = load_private_key(signing_key)
+        manifest["bundle_schema_version"] = 2
+        manifest["release"] = "feedguard-v2.0.0"
+        manifest["signature"] = {
+            "algorithm": "Ed25519",
+            "path": SIGNATURE_FILE,
+            "key_id": public_key_id(private_key.public_key()),
+        }
     manifest["manifest_checksum"] = manifest_checksum(manifest)
     (output / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
     )
+    if signing_key is not None:
+        write_manifest_signature(output / "manifest.json", signing_key)
     print(json.dumps(manifest, indent=2))
     return manifest
 
@@ -193,8 +210,9 @@ def promote(output: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("artifacts/production"))
+    parser.add_argument("--signing-key", type=Path)
     args = parser.parse_args()
-    promote(args.output)
+    promote(args.output, signing_key=args.signing_key)
     return 0
 
 

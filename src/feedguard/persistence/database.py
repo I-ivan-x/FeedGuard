@@ -3,51 +3,15 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from feedguard.persistence.models import Base, MasterRecordRow
-
-AUDIT_TRIGGER_SQL = (
-    """
-    CREATE TRIGGER IF NOT EXISTS audit_events_no_update
-    BEFORE UPDATE ON audit_events
-    BEGIN
-      SELECT RAISE(ABORT, 'audit_events are append-only');
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
-    BEFORE DELETE ON audit_events
-    BEGIN
-      SELECT RAISE(ABORT, 'audit_events are append-only');
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS review_decisions_no_update
-    BEFORE UPDATE ON review_decisions
-    BEGIN
-      SELECT RAISE(ABORT, 'review_decisions are append-only');
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS review_decisions_no_delete
-    BEFORE DELETE ON review_decisions
-    BEGIN
-      SELECT RAISE(ABORT, 'review_decisions are append-only');
-    END
-    """,
-    """
-    CREATE TRIGGER IF NOT EXISTS review_task_evidence_no_update
-    BEFORE UPDATE OF evidence_json ON review_tasks
-    WHEN NEW.evidence_json != OLD.evidence_json
-    BEGIN
-      SELECT RAISE(ABORT, 'review task evidence is immutable');
-    END
-    """,
-)
+from feedguard.audit.chain import guard_mutating_flush, verify_session
+from feedguard.domain.models import AuditVerification
+from feedguard.persistence.models import MasterRecordRow
 
 
 class Database:
@@ -64,6 +28,9 @@ class Database:
         }
         self.engine = create_engine(url, connect_args=connect_args, future=True)
         self._sessions = sessionmaker(bind=self.engine, expire_on_commit=False, autoflush=False)
+        self._mutation_lock = RLock()
+        event.listen(self._sessions, "before_flush", self._guard_mutating_flush)
+        event.listen(self._sessions, "after_transaction_end", self._release_mutation_lock)
         if self.engine.dialect.name == "sqlite":
             event.listen(self.engine, "connect", self._set_sqlite_pragmas)
 
@@ -74,17 +41,42 @@ class Database:
         cursor.execute(f"PRAGMA busy_timeout={self._busy_timeout_ms}")
         cursor.close()
 
+    def _guard_mutating_flush(
+        self,
+        session: Session,
+        flush_context: object,
+        instances: object,
+    ) -> None:
+        if not session.info.get("feedguard_mutation_lock"):
+            self._mutation_lock.acquire()
+            session.info["feedguard_mutation_lock"] = True
+        guard_mutating_flush(session, flush_context, instances)
+
+    def _release_mutation_lock(self, session: Session, transaction: Any) -> None:
+        if transaction.parent is not None:
+            return
+        if session.info.pop("feedguard_mutation_lock", False):
+            self._mutation_lock.release()
+
     def initialize(self) -> None:
-        Base.metadata.create_all(self.engine)
-        with self.engine.begin() as connection:
-            for statement in AUDIT_TRIGGER_SQL:
-                connection.exec_driver_sql(statement)
+        from feedguard.persistence.migrations import MigrationManager
+
+        MigrationManager(self.engine).upgrade()
 
     def session(self) -> Session:
         return self._sessions()
 
     def close(self) -> None:
         self.engine.dispose()
+
+    def verify_audit_chain(self) -> AuditVerification:
+        with self.session() as session:
+            return verify_session(session)
+
+    def schema_revision(self) -> str | None:
+        from feedguard.persistence.migrations import MigrationManager
+
+        return MigrationManager(self.engine).current_revision()
 
     def session_scope(self) -> Iterator[Session]:
         with self._sessions() as session:

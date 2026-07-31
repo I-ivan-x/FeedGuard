@@ -7,7 +7,7 @@
     <h1>Recent audit events</h1>
     <p>Request credentials and sensitive headers are never rendered here.</p>
   </div>
-  <span class="status status-warning">{{ verification_status.replace("_", " ") }}</span>
+  <span class="status {% if verification_status == 'VERIFIED' %}status-success{% else %}status-danger{% endif %}">{{ verification_status.replace("_", " ") }}</span>
 </header>
 
 <div class="notice notice-neutral">
@@ -17,15 +17,15 @@
 {% if events %}
 <div class="table-wrap" role="region" aria-label="Recent audit events" tabindex="0">
   <table>
-    <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Entity</th><th scope="col">Ruleset</th></tr></thead>
+    <thead><tr><th scope="col">Sequence</th><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Entity</th><th scope="col">Hash</th></tr></thead>
     <tbody>
     {% for event in events %}
       <tr>
-        <td>{{ event.created_at }}</td>
+        <td>{{ event.chain_seq }}</td><td>{{ event.created_at }}</td>
         <td>{{ event.event_type.replace("_", " ") }}</td>
         <td>{{ event.actor }}</td>
         <td><code>{{ event.entity_type }} / {{ event.entity_id }}</code></td>
-        <td><code>{{ event.ruleset_version }}</code></td>
+        <td><code>{{ event.event_hash[:12] }}…</code></td>
       </tr>
     {% endfor %}
     </tbody>

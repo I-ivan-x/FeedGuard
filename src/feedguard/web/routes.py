@@ -518,17 +518,25 @@ def build_ui_router(
             return principal
         with database.session() as session:
             events = session.scalars(
-                select(AuditEventRow).order_by(AuditEventRow.created_at.desc()).limit(50)
+                select(AuditEventRow).order_by(AuditEventRow.chain_seq.desc()).limit(50)
             ).all()
+        verification = database.verify_audit_chain()
+        metrics.audit_chain_valid.set(1 if verification.valid else 0)
         return _render(
             request,
             "audit.html",
             principal=principal,
             page="audit",
             events=events,
-            verification_status="PENDING_M5",
+            verification_status=("VERIFIED" if verification.valid else "INVALID"),
             verification_message=(
-                "Events are append-only now. Cryptographic chain verification is introduced in M5."
+                f"{verification.event_count} chained event(s); "
+                f"head {verification.head_hash or 'GENESIS'}."
+                if verification.valid
+                else (
+                    f"First invalid sequence {verification.first_invalid_sequence}: "
+                    f"{verification.reason}. Mutations are fail-closed; reads remain available."
+                )
             ),
         )
 

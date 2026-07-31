@@ -20,11 +20,11 @@
 
 ## Reliability
 
-- [ ] v1-to-v2 migration and migration idempotency pass on a database copy.
-- [ ] Pre-migration backup, verification and restore pass.
-- [ ] Audit hash chain verifies and injected tampering blocks mutation.
-- [ ] Ed25519 signature verifies; missing/unknown/corrupt signatures fail closed.
-- [ ] Private signing material is absent from Git, images, artifacts and logs.
+- [x] v1-to-v2 migration and migration idempotency pass on a database copy.
+- [x] Pre-migration backup, verification and restore pass.
+- [x] Audit hash chain verifies and injected tampering blocks mutation.
+- [x] Ed25519 signature verifies; missing/unknown/corrupt signatures fail closed.
+- [x] Private signing material is absent from Git, images, artifacts and logs.
 
 ## Deployment
 

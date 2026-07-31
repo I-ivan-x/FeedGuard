@@ -270,6 +270,15 @@ class DriftReport(StrictModel):
     created_at: datetime = Field(default_factory=utc_now)
 
 
+class AuditVerification(StrictModel):
+    valid: bool
+    event_count: int = Field(ge=0)
+    head_hash: str | None = None
+    first_invalid_sequence: int | None = Field(default=None, ge=1)
+    reason: str | None = None
+    chain_version: int = 1
+
+
 class ErrorBody(StrictModel):
     code: str
     message: str

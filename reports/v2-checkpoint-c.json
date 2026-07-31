@@ -1,0 +1,81 @@
+{
+  "checkpoint": "C-reliability-review",
+  "status": "passed",
+  "database_evolution": {
+    "revisions": [
+      "0001_v1",
+      "0002_v2",
+      "0003_audit"
+    ],
+    "empty_database_to_head": "passed",
+    "v1_to_v2": "passed",
+    "pre_chain_v2_to_head": "passed",
+    "second_initialize_idempotent": "passed",
+    "row_counts_preserved": [
+      "products",
+      "patches",
+      "review_tasks",
+      "audit_events"
+    ],
+    "failed_migration_recovery_copy": "verified"
+  },
+  "backup_restore": {
+    "sqlite_online_backup": true,
+    "sha256": true,
+    "integrity_check": true,
+    "schema_revision": true,
+    "row_counts": true,
+    "restore_to_new_volume": "passed",
+    "existing_target_overwrite": "denied",
+    "v1_snapshot_rollback": "passed",
+    "checksum_fault": "fail_closed"
+  },
+  "audit_chain": {
+    "algorithm": "SHA-256",
+    "chain_version": 1,
+    "legacy_backfill": "passed",
+    "append_only_database_triggers": true,
+    "concurrent_writers_tested": 12,
+    "first_break_location_reported": true,
+    "tampered_database_reads": "available",
+    "tampered_database_mutations": "blocked_503",
+    "cli": "feedguard audit-verify",
+    "api": "/v2/audit/verify",
+    "ui": "/ui/audit"
+  },
+  "artifact_signing": {
+    "algorithm": "Ed25519",
+    "signature_schema": "feedguard-ed25519-signature-v1",
+    "trusted_key_id": "2055f60268ecb516",
+    "signed_bundle_smoke": "passed",
+    "bundle_schema": 2,
+    "missing_signature": "fail_closed",
+    "unknown_key": "fail_closed",
+    "corrupt_signature": "fail_closed",
+    "tampered_manifest": "fail_closed",
+    "private_key_git_ignored": true,
+    "private_key_docker_ignored": true,
+    "private_key_absent_from_artifact": true
+  },
+  "fault_injection": {
+    "signature": "passed",
+    "key": "passed",
+    "schema": "passed",
+    "migration": "passed",
+    "audit": "passed",
+    "backup": "passed",
+    "throwaway_targets_only": true
+  },
+  "documentation": [
+    "docs/THREAT_MODEL.md",
+    "docs/OPERATIONS_RUNBOOK.md"
+  ],
+  "verification": {
+    "ruff": "passed",
+    "mypy_strict": "passed",
+    "pytest_tests": 81,
+    "pytest_status": "passed",
+    "coverage_percent": 81.64,
+    "coverage_gate_percent": 80
+  }
+}

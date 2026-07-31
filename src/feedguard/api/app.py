@@ -18,6 +18,7 @@ from feedguard.config import V2_POLICY
 from feedguard.domain.errors import FeedGuardError
 from feedguard.domain.models import (
     ApprovalRequest,
+    AuditVerification,
     DriftReport,
     DriftStatus,
     ErrorBody,
@@ -435,12 +436,24 @@ def create_app(
         metrics.drift_window_size.set(report.sample_count)
         return report
 
+    @app.get(
+        "/v2/audit/verify",
+        response_model=AuditVerification,
+        tags=["v2 additions"],
+    )
+    def verify_audit(_principal: PrincipalDependency) -> AuditVerification:
+        result = db.verify_audit_chain()
+        metrics.audit_chain_valid.set(1 if result.valid else 0)
+        return result
+
     @app.get("/health/live")
     def live() -> dict[str, str]:
         return {"status": "live"}
 
     @app.get("/health/ready")
     def ready() -> dict[str, object]:
+        audit = db.verify_audit_chain()
+        metrics.audit_chain_valid.set(1 if audit.valid else 0)
         return {
             "status": "ready",
             "mode": "FULL" if bundle else "DEGRADED_RULES_ONLY",
@@ -448,6 +461,8 @@ def create_app(
             "artifact_incompatible": degraded_reason is not None,
             "reason": degraded_reason,
             "sqlite": db.sqlite_settings(),
+            "schema_revision": db.schema_revision(),
+            "audit_chain_valid": audit.valid,
         }
 
     @app.get("/metrics")
