@@ -1,0 +1,38 @@
+{
+  "policy": "top-2 for a 100-query scan",
+  "target_p95_seconds": 5.0,
+  "fp32": {
+    "model": "model.fp32.onnx",
+    "model_size_bytes": 90974967,
+    "cold_start_seconds": 0.24336389999371022,
+    "rss_before_bytes": 182222848,
+    "rss_loaded_bytes": 291168256,
+    "rss_increment_bytes": 108945408,
+    "batch_pairs": 200,
+    "runs": [
+      6.8837155000073835,
+      6.758499100003974,
+      6.76423369999975
+    ],
+    "p50_seconds": 6.76423369999975,
+    "p95_seconds": 6.8837155000073835,
+    "latency_gate_passed": false
+  },
+  "int8": {
+    "model": "model.int8.onnx",
+    "model_size_bytes": 23027076,
+    "cold_start_seconds": 0.18473550000635441,
+    "rss_before_bytes": 203780096,
+    "rss_loaded_bytes": 239333376,
+    "rss_increment_bytes": 35553280,
+    "batch_pairs": 200,
+    "runs": [
+      4.510794599991641,
+      4.547014099996886,
+      4.374401499997475
+    ],
+    "p50_seconds": 4.510794599991641,
+    "p95_seconds": 4.547014099996886,
+    "latency_gate_passed": true
+  }
+}

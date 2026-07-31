@@ -1,0 +1,38 @@
+{
+  "version": "e3-cross-encoder-onnx-v2",
+  "source_model": "data/artifacts/experiments/e3-cross-encoder-v1/model",
+  "source_model_config_sha256": "4b64ce38ebc420e027a795b71c6256ab4a93a7eedeec8aa8a7414ff65a33d2fc",
+  "tokenizer_sha256": "851ca67100d372ca3ae031a6abd168f53489eebfd7d89523f35c5c9b4d372c3c",
+  "sample_rows": 64,
+  "max_length": 256,
+  "opset": 17,
+  "fp32": {
+    "path": "model.fp32.onnx",
+    "sha256": "862e60bd308ee65b5658ff503ed6f455fd03c0c2fb69ed2841d38bed30057805",
+    "size_bytes": 90974967,
+    "max_absolute_error": 4.6193599700927734e-07,
+    "mean_absolute_error": 7.24810433894163e-08,
+    "sample_latency_seconds": 2.215780900005484
+  },
+  "int8": {
+    "path": "model.int8.onnx",
+    "sha256": "04c0a5df7d9eca145d4f5f35f1a5454e2ac78f28cd8e7f521a069d387a71ab32",
+    "size_bytes": 23027076,
+    "max_absolute_error": 0.13629284501075745,
+    "mean_absolute_error": 0.011134686497143775,
+    "top20_set_agreement": 0.9,
+    "sample_latency_seconds": 1.4335244999965653
+  },
+  "reference_score_checksum": "522d13efafa285aee06618f6bfb733c88975e7f0a91fa5e37f878595d0844b2b",
+  "environment": {
+    "torch": "2.5.1+cu121",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.28.0",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "fp32_parity_passed": true,
+  "int8_rank_gate_passed": false
+}

@@ -1,0 +1,267 @@
+{
+  "version": "feedguard-cascade-evaluation-v2",
+  "seed": 20260731,
+  "candidate_policy": {
+    "source_pairs": 11120,
+    "queries": 556,
+    "top_k_per_query": 2,
+    "reranked_pairs": 1112
+  },
+  "fp32": {
+    "bundle_version": "e1-fp32-onnx-cascade-v2",
+    "model_checksum": "862e60bd308ee65b5658ff503ed6f455fd03c0c2fb69ed2841d38bed30057805",
+    "model_size_bytes": 90974967,
+    "candidate_challenger_seconds": 90.26829500000167,
+    "all_split_challenger_seconds": 0.0,
+    "estimated_batch100_challenger_seconds": 16.23530485611541,
+    "profiles": {
+      "match_prevalence_1pct_v1": {
+        "pr_auc": 0.5222862778030846,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.03495228658345524,
+        "ece": 0.02751872443563612,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.34611702735468963,
+          "high": 0.7017638076710897
+        }
+      },
+      "match_prevalence_5pct_v1": {
+        "pr_auc": 0.5222862778030846,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.028279846931991745,
+        "ece": 0.02847078712274859,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.34611702735468963,
+          "high": 0.7017638076710897
+        }
+      },
+      "match_prevalence_10pct_v1": {
+        "pr_auc": 0.5222862778030846,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.03204204252418473,
+        "ece": 0.06204059713612349,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.34611702735468963,
+          "high": 0.7017638076710897
+        }
+      }
+    },
+    "split_evidence": {
+      "status": "component_evidence_only_after_latency_stop",
+      "source": "e3-cross-encoder-v1/metrics.json",
+      "splits": {
+        "validation": {
+          "pr_auc": 0.4250571390648375,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "brier": 0.13522651349740208,
+          "ece": 0.11941017992193576,
+          "hard_negative_fpr": 0.0,
+          "challenge_f1": 0.0,
+          "pr_auc_ci": {
+            "low": 0.3908253302539865,
+            "high": 0.46391947427543206
+          }
+        },
+        "test_seen_diagnostic": {
+          "pr_auc": 0.38162646011638013,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "brier": 0.11738852303256889,
+          "ece": 0.11919938327795693,
+          "hard_negative_fpr": 0.0,
+          "challenge_f1": 0.0,
+          "pr_auc_ci": {
+            "low": 0.3474869558667383,
+            "high": 0.4204426967913301
+          }
+        },
+        "test_unseen_primary": {
+          "pr_auc": 0.42183974794957474,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "brier": 0.10691633478545053,
+          "ece": 0.10971782321039555,
+          "hard_negative_fpr": 0.0,
+          "challenge_f1": 0.0,
+          "pr_auc_ci": {
+            "low": 0.38242500413422303,
+            "high": 0.47155939652591056
+          }
+        }
+      }
+    },
+    "paired_unseen_pr_auc_vs_champion": {
+      "status": "not_executed",
+      "reason": "online latency stop triggered before full cascade split scoring"
+    },
+    "gates": {
+      "fp32_parity": true,
+      "queue_precision": false,
+      "matched_query_recall": false,
+      "challenger_component_unseen_pr_auc": true,
+      "latency": false,
+      "quality_passed": false
+    }
+  },
+  "int8": {
+    "bundle_version": "e1-int8-onnx-cascade-v2",
+    "model_checksum": "04c0a5df7d9eca145d4f5f35f1a5454e2ac78f28cd8e7f521a069d387a71ab32",
+    "model_size_bytes": 23027076,
+    "candidate_challenger_seconds": 28.417985300009605,
+    "profiles": {
+      "match_prevalence_1pct_v1": {
+        "pr_auc": 0.5173171559852839,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.03484864737649168,
+        "ece": 0.02745567320440749,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.3158289248000302,
+          "high": 0.7037359750065377
+        }
+      },
+      "match_prevalence_5pct_v1": {
+        "pr_auc": 0.5173171559852839,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.02805138735789709,
+        "ece": 0.028908606006443557,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.3158289248000302,
+          "high": 0.7037359750065377
+        }
+      },
+      "match_prevalence_10pct_v1": {
+        "pr_auc": 0.5173171559852839,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "brier": 0.03178449023228519,
+        "ece": 0.060022651575834474,
+        "queue_size": 0.0,
+        "queue_precision": 0.0,
+        "false_alerts_per_100_queries": 0.0,
+        "precision_at_10": 0.7,
+        "recall_at_10": 0.3181818181818182,
+        "matches_at_10": 7.0,
+        "precision_at_20": 0.5,
+        "recall_at_20": 0.45454545454545453,
+        "matches_at_20": 10.0,
+        "selection_gate": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "selected": 0.0
+        },
+        "pr_auc_ci": {
+          "low": 0.3158289248000302,
+          "high": 0.7037359750065377
+        }
+      }
+    },
+    "rank_agreement": 0.9,
+    "gates": {
+      "rank_agreement": false,
+      "queue_precision": false,
+      "matched_query_recall": false,
+      "quality_passed": false
+    }
+  },
+  "decision": "champion_e1_with_shadow_fp32_challenger",
+  "int8_decision": "rejected",
+  "environment": {
+    "python": "3.11.14",
+    "onnxruntime": "1.28.0",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "mlflow_runs": {
+    "V2-E0-v1-champion-replay": "d59d5ad45c774b5a8b6d8ff2538dec04",
+    "V2-E1-fp32-cascade": "f2e7793340274847a304e976bcfcc55b",
+    "V2-E2-int8-cascade": "29a8fe66ed734f49a52a4ddc2a09a2b8",
+    "V2-A1-no-challenger": "39d6bdf3e1ff41e4bbd9edec26286b10"
+  }
+}

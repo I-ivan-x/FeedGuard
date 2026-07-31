@@ -1,13 +1,13 @@
 version: cascade-policy-v2
-mode: shadow
+mode: offline_shadow
 champion:
   version: e1-tfidf-lr-v1
 challenger:
   version: e3-cross-encoder-onnx-v2
   top_k_per_query: 2
   max_pairs_per_batch: 200
-  model_path: artifacts/production/challenger/model.int8.onnx
-  tokenizer_path: artifacts/production/challenger/tokenizer
+  model_path: data/artifacts/v2/challenger/model.fp32.onnx
+  tokenizer_path: data/artifacts/v2/challenger/tokenizer
   max_length: 256
 uncertainty:
   threshold_margin: 0.08
@@ -24,3 +24,8 @@ release_gates:
   max_unseen_pr_auc_regression: 0.01
   max_scan_p95_seconds: 5.0
   max_service_image_mb: 400
+decision:
+  production_champion: e1-tfidf-lr-v1
+  fp32_challenger: offline_shadow
+  int8_challenger: rejected
+  reason: fp32_exceeds_latency_and_queue_gates; int8_fails_rank_and_queue_gates

@@ -477,16 +477,16 @@ promotion 时生成 `monitoring_baseline.json`，包含：
 
 ### M1：ONNX challenger 与 cascade 实验（8–10h）
 
-- [ ] 固定 Cross-Encoder revision/checkpoint 和 tokenizer checksum。
-- [ ] 导出 FP32 ONNX，做 reference parity 测试。
-- [ ] 生成 INT8 量化 artifact，测试输出误差和排序一致率。
-- [ ] 实现 top-2 bounded reranker 和 shadow mode。
-- [ ] 实现 champion/challenger disagreement 与 fallback。
-- [ ] 运行 V2-E0/E1/E2/A1，记录 MLflow。
-- [ ] 完成 hard-negative、seen/unseen、budget、bootstrap 和 calibration 对比。
-- [ ] 完成 CPU cold start、RSS、image-size 和 p95 benchmark。
-- [ ] 根据固定门禁决定 `cascade` 或 `shadow-only`。
-- [ ] 更新 MODEL_CARD_V2 与 EVALUATION_REPORT_V2。
+- [x] 固定 Cross-Encoder revision/checkpoint 和 tokenizer checksum。
+- [x] 导出 FP32 ONNX，做 reference parity 测试。
+- [x] 生成 INT8 量化 artifact，测试输出误差和排序一致率。
+- [x] 实现 top-2 bounded reranker 和 offline shadow mode。
+- [x] 实现 champion/challenger blend/disagreement 证据与 E1 fallback 决策。
+- [x] 运行 V2-E0/E1/E2/A1，记录 MLflow。
+- [x] 完成 hard-negative、seen/unseen component、budget、bootstrap 和 calibration 对比；全 cascade split 因独立延迟止损而不冒充已执行。
+- [x] 完成 CPU cold start、RSS、model-size 和 p95 benchmark；challenger 未进 production image。
+- [x] 根据固定门禁决定 `E1 champion + FP32 offline shadow`，拒绝 INT8。
+- [x] 更新 MODEL_CARD_V2 与 EVALUATION_REPORT_V2。
 
 Checkpoint A 审核：
 

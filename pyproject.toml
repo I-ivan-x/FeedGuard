@@ -31,7 +31,6 @@ dependencies = [
   "python-multipart==0.0.32",
   "itsdangerous==2.2.0",
   "cryptography==48.0.1",
-  "onnxruntime==1.28.0",
 ]
 
 [project.optional-dependencies]
@@ -44,6 +43,8 @@ ml = [
   "mlflow==3.14.0",
   "matplotlib==3.10.7",
   "onnx==1.22.0",
+  "onnxruntime==1.28.0",
+  "tokenizers==0.22.1",
 ]
 dev = [
   "pytest==9.1.1",
@@ -100,6 +101,8 @@ module = [
   "sklearn.*",
   "sentence_transformers.*",
   "mlflow.*",
+  "onnxruntime.*",
+  "tokenizers.*",
 ]
 ignore_missing_imports = true
 
