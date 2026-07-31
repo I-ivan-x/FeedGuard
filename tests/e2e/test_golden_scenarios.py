@@ -17,7 +17,7 @@ from feedguard.domain.models import (
 )
 from feedguard.matching.artifact import ProductionBundle
 from feedguard.persistence.database import Database
-from feedguard.persistence.models import ProductRow
+from feedguard.persistence.models import ProductRow, ReviewTaskRow
 from feedguard.services.patches import PatchService
 from feedguard.services.scan import ScanService
 
@@ -39,7 +39,7 @@ def _demo_products() -> list[ProductInput]:
 
 @pytest.mark.e2e
 def test_twelve_golden_scan_and_policy_scenarios(system) -> None:
-    _database, scans, _patches = system
+    database, scans, _patches = system
     result = scans.scan(ScanRequest(products=_demo_products()))
     by_offer = {}
     for finding in result.findings:
@@ -77,6 +77,10 @@ def test_twelve_golden_scan_and_policy_scenarios(system) -> None:
     assert {patch.field_name for patch in result.patches} <= {"brand"}
     # 12: duplicate review never creates merge/delete patches.
     assert not any(patch.field_name in {"merge", "delete"} for patch in result.patches)
+    with database.session() as session:
+        review_tasks = session.query(ReviewTaskRow).all()
+        assert review_tasks
+        assert all(json.loads(task.evidence_json)["catalog_snapshot"] for task in review_tasks)
 
 
 @pytest.mark.e2e

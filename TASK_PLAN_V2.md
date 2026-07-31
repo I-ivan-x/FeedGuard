@@ -497,13 +497,13 @@ Checkpoint A 审核：
 
 ### M2：审核反馈与 active-review 队列（5–7h）
 
-- [ ] 实现 ReviewTask/ReviewDecision schema 和 repository。
-- [ ] 实现 deterministic priority、budget=10/20 和分页。
-- [ ] 实现 reviewer decision、idempotency 和 superseding decision。
-- [ ] 实现 feedback export、checksum、lineage 和 source separation。
-- [ ] 实现 feedback quality 的最小样本门禁。
-- [ ] 将 review event 写入 audit chain。
-- [ ] 添加 duplicate/no/unsure/disagreement/golden tests。
+- [x] 实现 ReviewTask/ReviewDecision schema 和 repository。
+- [x] 实现 deterministic priority、budget=10/20 和分页。
+- [x] 实现 reviewer decision、idempotency 和 superseding decision。
+- [x] 实现 feedback export、checksum、lineage 和 source separation。
+- [x] 实现 feedback quality 的最小样本门禁。
+- [x] 将 review event 写入 audit chain。
+- [x] 添加 duplicate/no/unsure/disagreement/golden tests。
 
 完成标准：
 

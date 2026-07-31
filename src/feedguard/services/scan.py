@@ -18,6 +18,7 @@ from feedguard.domain.models import (
     MatchResult,
     PatchProposal,
     ProductInput,
+    ReviewTask,
     ScanRequest,
     ScanResult,
 )
@@ -28,6 +29,7 @@ from feedguard.persistence.models import (
     MasterRecordRow,
     PatchRow,
     ProductRow,
+    ReviewTaskRow,
     ScanRow,
 )
 from feedguard.validators.product import validate_product
@@ -182,6 +184,12 @@ class ScanService:
                     result.model_available = False
                     result.model_status_reason = "runtime_matcher_failure"
                     result.matches[product.offer_id] = []
+                self._persist_review_tasks(
+                    session,
+                    product=product,
+                    matches=result.matches[product.offer_id],
+                    scan_id=result.scan_id,
+                )
                 for finding in result.findings[finding_count:]:
                     session.add(
                         FindingRow(
@@ -232,6 +240,7 @@ class ScanService:
                 decision=decision,
                 evidence={
                     "blocking_score": candidate["score"],
+                    "catalog_record": candidate["record"],
                     "ranked_for_human_review_only": True,
                 },
             )
@@ -250,6 +259,95 @@ class ScanService:
                 )
                 result.findings.append(finding)
         return matches
+
+    def _persist_review_tasks(
+        self,
+        session: Session,
+        *,
+        product: ProductInput,
+        matches: list[MatchResult],
+        scan_id: UUID,
+    ) -> None:
+        if self.bundle is None:
+            return
+        profile = "match_prevalence_10pct_v1"
+        threshold = float(self.bundle.matcher.thresholds[profile])
+        uncertainty_margin = 0.08
+        for match in matches:
+            distance = abs(match.score - threshold)
+            if (
+                match.decision != MatchDecision.REVIEW_CANDIDATE
+                and distance > uncertainty_margin
+                and not match.model_disagreement
+            ):
+                continue
+
+            priority = 0.0
+            reasons: list[str] = []
+            if match.model_disagreement:
+                priority += 4.0
+                reasons.append("champion_challenger_disagreement")
+            if distance <= uncertainty_margin:
+                priority += 3.0 * (1.0 - (distance / uncertainty_margin))
+                reasons.append("threshold_uncertainty")
+            blocking_score = float(match.evidence.get("blocking_score", 0.0))
+            if match.decision == MatchDecision.INSUFFICIENT_EVIDENCE and blocking_score >= 0.5:
+                priority += 2.0
+                reasons.append("hard_negative_risk")
+            missing_fields = [
+                field
+                for field, value in (
+                    ("brand", product.brand),
+                    ("description", product.description),
+                )
+                if not value
+            ]
+            if missing_fields:
+                priority += 1.0
+                reasons.append("missing_input_fields")
+            if match.decision == MatchDecision.REVIEW_CANDIDATE:
+                priority += 1.0
+                reasons.append("review_threshold_exceeded")
+
+            task = ReviewTask(
+                scan_id=scan_id,
+                query_offer_id=product.offer_id,
+                catalog_id=match.catalog_id,
+                champion_score=match.score,
+                champion_version=match.matcher_version,
+                challenger_score=match.challenger_score,
+                challenger_version=match.challenger_version,
+                calibration_profile=match.calibration_profile,
+                priority=priority,
+                priority_reasons=reasons,
+                evidence={
+                    "query_snapshot": product.model_dump(mode="json"),
+                    "catalog_snapshot": match.evidence.get("catalog_record", {}),
+                    "match_snapshot": match.model_dump(mode="json"),
+                    "review_threshold": threshold,
+                    "source_bundle_release": self.bundle.manifest["release"],
+                    "data_manifest_sha256": self.bundle.manifest["data_manifest_sha256"],
+                    "catalog_version": self.bundle.manifest["blocking"]["catalog_version"],
+                    "catalog_checksum": self.bundle.manifest["blocking"]["catalog_checksum"],
+                },
+            )
+            session.add(
+                ReviewTaskRow(
+                    review_task_id=str(task.review_task_id),
+                    scan_id=str(scan_id),
+                    query_offer_id=product.offer_id,
+                    catalog_id=task.catalog_id,
+                    champion_score=task.champion_score,
+                    champion_version=task.champion_version,
+                    challenger_score=task.challenger_score,
+                    challenger_version=task.challenger_version,
+                    calibration_profile=task.calibration_profile,
+                    priority=task.priority,
+                    priority_reasons_json=json.dumps(task.priority_reasons),
+                    evidence_json=json.dumps(task.evidence),
+                    status=task.status.value,
+                )
+            )
 
     def get(self, scan_id: UUID) -> ScanResult:
         with self.database.session() as session:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from feedguard.domain.models import utc_now
@@ -111,4 +111,58 @@ class AuditEventRow(Base):
     matcher_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
     ruleset_version: Mapped[str] = mapped_column(String(128))
     data_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class ReviewTaskRow(Base):
+    __tablename__ = "review_tasks"
+
+    review_task_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    scan_id: Mapped[str] = mapped_column(String(36), ForeignKey("scans.scan_id"), index=True)
+    query_offer_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("products.offer_id"), index=True
+    )
+    catalog_id: Mapped[str] = mapped_column(String(128), index=True)
+    champion_score: Mapped[float] = mapped_column(Float)
+    champion_version: Mapped[str] = mapped_column(String(128))
+    challenger_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    challenger_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    calibration_profile: Mapped[str] = mapped_column(String(128))
+    priority: Mapped[float] = mapped_column(Float, index=True)
+    priority_reasons_json: Mapped[str] = mapped_column(Text)
+    evidence_json: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(32), default="OPEN", index=True)
+    latest_decision_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class ReviewDecisionRow(Base):
+    __tablename__ = "review_decisions"
+
+    decision_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    review_task_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("review_tasks.review_task_id"), index=True
+    )
+    label: Mapped[str] = mapped_column(String(32))
+    actor: Mapped[str] = mapped_column(String(128))
+    reason_code: Mapped[str] = mapped_column(String(64))
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    label_source: Mapped[str] = mapped_column(String(64), default="HUMAN_REVIEW")
+    supersedes_decision_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("review_decisions.decision_id"), nullable=True
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(256), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class FeedbackExportRow(Base):
+    __tablename__ = "feedback_exports"
+
+    export_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    schema_version: Mapped[str] = mapped_column(String(64))
+    decision_ids_json: Mapped[str] = mapped_column(Text)
+    lineage_json: Mapped[str] = mapped_column(Text)
+    file_name: Mapped[str] = mapped_column(String(256))
+    checksum: Mapped[str] = mapped_column(String(64))
+    idempotency_key: Mapped[str] = mapped_column(String(256), unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)

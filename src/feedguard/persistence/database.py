@@ -25,6 +25,28 @@ AUDIT_TRIGGER_SQL = (
       SELECT RAISE(ABORT, 'audit_events are append-only');
     END
     """,
+    """
+    CREATE TRIGGER IF NOT EXISTS review_decisions_no_update
+    BEFORE UPDATE ON review_decisions
+    BEGIN
+      SELECT RAISE(ABORT, 'review_decisions are append-only');
+    END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS review_decisions_no_delete
+    BEFORE DELETE ON review_decisions
+    BEGIN
+      SELECT RAISE(ABORT, 'review_decisions are append-only');
+    END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS review_task_evidence_no_update
+    BEFORE UPDATE OF evidence_json ON review_tasks
+    WHEN NEW.evidence_json != OLD.evidence_json
+    BEGIN
+      SELECT RAISE(ABORT, 'review task evidence is immutable');
+    END
+    """,
 )
 
 

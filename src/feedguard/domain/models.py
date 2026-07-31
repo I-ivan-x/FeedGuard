@@ -209,7 +209,35 @@ class ReviewDecision(StrictModel):
     note: str | None = Field(default=None, max_length=1000)
     label_source: str = "HUMAN_REVIEW"
     supersedes_decision_id: UUID | None = None
+    idempotent_replay: bool = False
     created_at: datetime = Field(default_factory=utc_now)
+
+
+class ReviewTaskPage(StrictModel):
+    items: list[ReviewTask]
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1, le=100)
+    offset: int = Field(ge=0)
+
+
+class FeedbackExport(StrictModel):
+    export_id: UUID
+    schema_version: str
+    decision_count: int = Field(ge=0)
+    file_name: str
+    checksum: str
+    idempotent_replay: bool = False
+    created_at: datetime
+
+
+class FeedbackQuality(StrictModel):
+    status: DriftStatus
+    binary_label_count: int = Field(ge=0)
+    unsure_count: int = Field(ge=0)
+    duplicate_count: int = Field(ge=0)
+    not_duplicate_count: int = Field(ge=0)
+    minimum_required: int = Field(ge=1)
+    observed_review_duplicate_rate: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class DriftMetric(StrictModel):

@@ -1,0 +1,40 @@
+{
+  "checkpoint": "M2-review-feedback-loop",
+  "status": "passed",
+  "review_contract": {
+    "append_only_decisions": true,
+    "immutable_evidence_snapshot": true,
+    "superseding_decisions": true,
+    "same_key_concurrency_tested": true,
+    "fixed_queue_budgets": [
+      10,
+      20
+    ],
+    "priority_signals": [
+      "champion_challenger_disagreement",
+      "threshold_uncertainty",
+      "hard_negative_risk",
+      "missing_input_fields",
+      "review_threshold_exceeded"
+    ]
+  },
+  "feedback_contract": {
+    "schema_version": "feedguard-feedback-v2",
+    "human_review_source_separated": true,
+    "checksum_verified": true,
+    "lineage_includes_bundle_data_catalog_and_model_versions": true,
+    "minimum_binary_labels": 50,
+    "insufficient_data_gate_tested": true
+  },
+  "safety": {
+    "duplicate_decision_creates_merge_or_delete": false,
+    "reviewer_can_export_feedback": false,
+    "review_events_appended_to_audit_events": true
+  },
+  "verification": {
+    "ruff": "passed",
+    "mypy_strict": "passed",
+    "pytest_tests": 55,
+    "pytest_status": "passed"
+  }
+}
