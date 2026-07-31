@@ -167,3 +167,5 @@ the audit table.
 
 See [Data Card](docs/DATA_CARD.md), [ADR-001](docs/adr/ADR-001-product-matching-over-router.md),
 [Environment](ENVIRONMENT.md), and [Release Checklist](docs/RELEASE_CHECKLIST.md).
+
+The scoped final-version roadmap is documented in [FeedGuard v2 Task Plan](TASK_PLAN_V2.md).
