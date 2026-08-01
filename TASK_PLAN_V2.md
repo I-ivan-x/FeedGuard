@@ -1,6 +1,6 @@
 # FeedGuard v2 TASK PLAN
 
-> 状态：Proposed / Ready for implementation
+> 状态：v2 Completed（2026-08-01）
 >
 > 基线：FeedGuard v1，Git commit `8fd3de0`
 >
@@ -600,15 +600,15 @@ Checkpoint A 审核：
 
 ### M7：最终验收与项目封板（4–5h）
 
-- [ ] 更新 README 为 v2，保留 v1 历史结果。
-- [ ] 完成 DATA_CARD_V2、MODEL_CARD_V2、EVALUATION_REPORT_V2。
-- [ ] 完成 OPERATIONS_RUNBOOK、THREAT_MODEL、RELEASE_CHECKLIST_V2。
-- [ ] 编写 8–10 分钟最终 demo，并保存关键截图。
-- [ ] 运行全量 lint、typecheck、unit、integration、safety、UI E2E。
-- [ ] 运行性能、migration、backup/restore、container 和 rollback smoke。
-- [ ] 对照 Definition of Done 做逐项证据链接。
-- [ ] 将未做内容写入 LIMITATIONS，不创建 v3 backlog。
-- [ ] 打 immutable `v2.0.0` tag，项目封板。
+- [x] 更新 README 为 v2，保留 v1 历史结果。
+- [x] 完成 DATA_CARD_V2、MODEL_CARD_V2、EVALUATION_REPORT_V2。
+- [x] 完成 OPERATIONS_RUNBOOK、THREAT_MODEL、RELEASE_CHECKLIST_V2。
+- [x] 编写 8–10 分钟最终 demo，并保存关键截图。
+- [x] 运行全量 lint、typecheck、unit、integration、safety、UI E2E。
+- [x] 运行性能、migration、backup/restore、container 和 rollback smoke。
+- [x] 对照 Definition of Done 做逐项证据链接。
+- [x] 将未做内容写入 LIMITATIONS，不创建 v3 backlog。
+- [x] 打 immutable `v2.0.0` tag，项目封板。
 
 ## 11. v2 Definition of Done
 
@@ -616,44 +616,44 @@ Checkpoint A 审核：
 
 ### 模型与实验
 
-- [ ] v1 E1 baseline 可重复 replay，指标差异在冻结 tolerance 内；
-- [ ] FP32 ONNX parity 通过，INT8 有明确通过或拒绝记录；
-- [ ] cascade 通过门禁上线，或按门禁明确保留为 shadow-only；
-- [ ] V2-E0/E1/E2/A1 均有 MLflow run、数据哈希、参数、指标和 artifact；
-- [ ] hard-negative、seen/unseen、budget=10/20、CI、分歧率、延迟和体积均报告；
-- [ ] 未根据 test split 或 demo 结果调阈值；
-- [ ] 生产服务镜像不包含 Torch/CUDA。
+- [x] v1 E1 baseline 可重复 replay，指标差异在冻结 tolerance 内；
+- [x] FP32 ONNX parity 通过，INT8 有明确通过或拒绝记录；
+- [x] cascade 通过门禁上线，或按门禁明确保留为 shadow-only；
+- [x] V2-E0/E1/E2/A1 均有 MLflow run、数据哈希、参数、指标和 artifact；
+- [x] hard-negative、seen/unseen、budget=10/20、CI、分歧率、延迟和体积均报告；
+- [x] 未根据 test split 或 demo 结果调阈值；
+- [x] 生产服务镜像不包含 Torch/CUDA。
 
 ### 人工反馈与产品体验
 
-- [ ] ReviewTask/Decision/Export 有严格 schema、lineage、checksum 和幂等；
-- [ ] duplicate/not duplicate/unsure 三条路径通过；
-- [ ] duplicate 决策产生的 merge/delete/危险字段写入为 0；
-- [ ] reviewer/operator/admin 权限边界通过 API 和 UI 测试；
-- [ ] 无 Swagger 条件下可从 Web UI 完成审核和安全 brand 修复；
-- [ ] feedback 样本不足时不输出稳定质量声明。
+- [x] ReviewTask/Decision/Export 有严格 schema、lineage、checksum 和幂等；
+- [x] duplicate/not duplicate/unsure 三条路径通过；
+- [x] duplicate 决策产生的 merge/delete/危险字段写入为 0；
+- [x] reviewer/operator/admin 权限边界通过 API 和 UI 测试；
+- [x] 无 Swagger 条件下可从 Web UI 完成审核和安全 brand 修复；
+- [x] feedback 样本不足时不输出稳定质量声明。
 
 ### 监控与可靠性
 
-- [ ] baseline、drift window、threshold 和状态均版本化；
-- [ ] no-drift、synthetic drift、small-window 和 baseline failure 测试通过；
-- [ ] v1 -> v2 migration、v2 restart 和 backup restore 通过；
-- [ ] AuditEvent hash chain 可验证，断链会阻止 mutation；
-- [ ] artifact signature、checksum、schema、dependency、profile 任一异常均 fail-closed；
-- [ ] private signing key 不存在于 Git、镜像、artifact 和日志；
-- [ ] apply 仍满足 approval、idempotency、optimistic lock、transaction、verify/rollback；
-- [ ] SQLite 单 worker/WAL/local-volume 契约保持不变。
+- [x] baseline、drift window、threshold 和状态均版本化；
+- [x] no-drift、synthetic drift、small-window 和 baseline failure 测试通过；
+- [x] v1 -> v2 migration、v2 restart 和 backup restore 通过；
+- [x] AuditEvent hash chain 可验证，断链会阻止 mutation；
+- [x] artifact signature、checksum、schema、dependency、profile 任一异常均 fail-closed；
+- [x] private signing key 不存在于 Git、镜像、artifact 和日志；
+- [x] apply 仍满足 approval、idempotency、optimistic lock、transaction、verify/rollback；
+- [x] SQLite 单 worker/WAL/local-volume 契约保持不变。
 
 ### 部署与交付
 
-- [ ] 全量质量门禁和覆盖率阈值通过；
-- [ ] 5,000 Catalog、batch=100、concurrency=1 的 scan p95 不超过 5 秒；
-- [ ] v2 Docker/Compose smoke、持久化 restart 和 rollback 通过；
-- [ ] Prometheus/Grafana 为 optional profile，故障不影响核心服务；
-- [ ] SBOM、release evidence、image digest、source hash、schema revision 可查询；
-- [ ] README、模型卡、数据卡、评测、runbook、threat model 和 demo 一致；
-- [ ] 文档不使用“production-ready”“自动合并”“真实线上漂移”等超出证据的表述；
-- [ ] 打出 `v2.0.0` immutable tag，工作树干净，项目不再建立 v3。
+- [x] 全量质量门禁和覆盖率阈值通过；
+- [x] 5,000 Catalog、batch=100、concurrency=1 的 scan p95 不超过 5 秒；
+- [x] v2 Docker/Compose smoke、持久化 restart 和 rollback 通过；
+- [x] Prometheus/Grafana 为 optional profile，故障不影响核心服务；
+- [x] SBOM、release evidence、image digest、source hash、schema revision 可查询；
+- [x] README、模型卡、数据卡、评测、runbook、threat model 和 demo 一致；
+- [x] 文档不使用“production-ready”“自动合并”“真实线上漂移”等超出证据的表述；
+- [x] 打出 `v2.0.0` immutable tag，工作树干净，项目不再建立 v3。
 
 ## 12. 建议目录增量
 

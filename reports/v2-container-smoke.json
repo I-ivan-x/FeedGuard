@@ -1,9 +1,9 @@
 {
   "audit": {
     "chain_version": 1,
-    "event_count": 8,
+    "event_count": 12,
     "first_invalid_sequence": null,
-    "head_hash": "494a5de3c88decbee7fa97c6fe66961f26b9d8d52e3eb89defe3de7236fe880c",
+    "head_hash": "38a3fa929abdfed3b439d87b73e6ed7ef1c33ddfe5c6839a27ef7cdacd10b965",
     "reason": null,
     "valid": true
   },
@@ -23,7 +23,7 @@
     },
     "status": "ready"
   },
-  "review_decision_id": "cc7f96d8-9f8f-403f-8f21-49fed6f76ae1",
-  "scan_id": "96cba956-ec13-4a14-80da-888fea68baf8",
+  "review_decision_id": "b6a246f1-0701-4cdf-ac2f-1a13ba4326a3",
+  "scan_id": "f5fe736d-b4c8-4999-8cbe-f2df605ceaa2",
   "ui": "authenticated_overview_passed"
 }

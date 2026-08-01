@@ -1,6 +1,7 @@
-# FeedGuard v1 Environment
+# FeedGuard v2 Environment
 
-> 目标：优先复用现有 GPU PyTorch，只补缺失依赖；开发、训练、实验和 API 使用同一个 Conda 环境，部署使用 CPU-only Linux 容器。
+> 目标：优先复用现有 GPU PyTorch，只补缺失依赖；开发、训练、实验和 API 使用同一个
+> Conda 环境，部署使用不含 Torch/CUDA/ONNX 的 CPU-only Linux 容器。
 
 ## 1. 当前机器盘点
 
@@ -89,6 +90,9 @@ accelerate              1.11.0
 | 匹配基线 | rapidfuzz 3.14.5 | E0 fuzzy baseline |
 | 测试 | pytest 9.1.1、pytest-cov 7.1.0、pytest-asyncio 1.4.0 | unit/integration/safety |
 | 工程质量 | ruff 0.16.0、mypy 1.20.2、types-PyYAML 6.0.12.20260724 | lint、format、typecheck |
+| ONNX 实验 | onnx 1.22.0、onnxruntime 1.28.0 | challenger 导出、parity、量化和离线 benchmark |
+| v2 Web/迁移/签名 | Alembic 1.18.5、Jinja2 3.1.6、python-multipart 0.0.32、itsdangerous 2.2.0、cryptography 48.0.1 | schema migration、服务端 UI、session 和 Ed25519 |
+| 供应链 | pip-audit 2.10.1、cyclonedx-bom 7.3.1 | 依赖审计和 CycloneDX SBOM |
 
 本次安装遵循：
 
@@ -128,7 +132,8 @@ total_time_budget  <= 8 hours
 3. 不升级模型规模、不延长 epoch；
 4. 记录 OOM 和最终峰值显存，不隐藏失败 run。
 
-生产服务不加载 Cross-Encoder，除非它通过模型晋级门禁和 CPU 延迟预算。默认 Docker 镜像为 CPU-only。
+v2 的 Cross-Encoder 未通过模型晋级门禁，最终只保留为离线 shadow evidence。生产服务不
+加载 Cross-Encoder 或 ONNX Runtime，默认 Docker 镜像为 CPU-only。
 
 ## 6. Docker 一次性准备
 
@@ -163,6 +168,8 @@ docker run --rm hello-world
 
 - `8000`：FeedGuard API；
 - `5000`：MLflow UI，仅训练/实验时启动。
+- `9090`：Prometheus，仅 `observability` Compose profile；
+- `3000`：Grafana，仅 `observability` Compose profile。
 
 ## 8. 不需要安装
 
@@ -189,6 +196,10 @@ docker run --rm hello-world
 - FastAPI、Uvicorn、SQLAlchemy、Structlog、RapidFuzz：导入成功；
 - Ruff、Mypy、Pytest：命令行启动成功；
 - Docker Linux engine：`hello-world` 成功。
+- ONNX/ONNX Runtime：FP32 parity 和 INT8 量化评测完成；
+- Alembic：v1 -> v2 -> audit head `0003_audit` migration/restore 完成；
+- pip-audit：39 个服务依赖中 0 个已知漏洞；
+- CycloneDX SBOM：已生成 `reports/sbom-service.cdx.json`。
 
 以后更换环境或升级依赖时，在 `pytorch_env` 中重新执行：
 
@@ -197,7 +208,7 @@ python -m pip check
 
 python -c "import torch; print(torch.__version__, torch.version.cuda); print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 
-python -c "import sentence_transformers, transformers, datasets, sklearn, pandas, pyarrow, mlflow, fastapi, sqlalchemy; print('python dependencies: OK')"
+python -c "import sentence_transformers, transformers, datasets, sklearn, pandas, pyarrow, mlflow, fastapi, sqlalchemy, onnx, onnxruntime, alembic, cryptography; print('python dependencies: OK')"
 
 python -c "from sentence_transformers import CrossEncoder; print('CrossEncoder import: OK')"
 ```
@@ -208,6 +219,8 @@ Docker 启动后执行：
 docker version
 docker compose version
 docker run --rm hello-world
+docker compose config --quiet
+docker compose --profile observability config --quiet
 ```
 
 当前状态快照见 `environment_report.json` 和 `environment_runtime_check.json`。以下可复现
@@ -218,4 +231,5 @@ docker run --rm hello-world
 - `environment_report.json`；
 - GPU 与 CPU smoke 输出摘要。
 
-这些验证已全部通过；项目未重装现有 Torch/CUDA。
+这些验证已全部通过；v2 只额外安装了缺失依赖，未重装或升级现有 Torch/CUDA。最终环境和
+安装边界以 `environment.yml`、`requirements-lock.txt`、`requirements-service.txt` 为准。

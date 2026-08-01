@@ -1,15 +1,15 @@
 {
   "SchemaVersion": 2,
-  "CreatedAt": "2026-07-31T04:55:42.410663662Z",
+  "CreatedAt": "2026-08-01T04:57:38.242241999Z",
   "ArtifactName": "feedguard:v2.0.0",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 623929344,
+    "Size": 623938048,
     "OS": {
       "Family": "debian",
       "Name": "12.15"
     },
-    "ImageID": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+    "ImageID": "sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340",
     "DiffIDs": [
       "sha256:9eb9a78eeb101ab215acf43ffb2a709d5fca9ca2a22178564c7ee5cc30774c60",
       "sha256:f3098f2e4408e57b4f0787f1e18511cd06ddecfad252a0f51f478088fe0052df",
@@ -19,24 +19,24 @@
       "sha256:d44cfe9b8d169dcb03de1cdbfa2690538520fb1ae45cfd51f7e0e82dcd2b38aa",
       "sha256:94aa9f00da48aa0dd4be17b11814b42312417f218bf8849b9482dd88ffbf76ad",
       "sha256:d57e5bfd7d23d0081832c0d7fc5d1e844e10d841ce7b63f1a779609987c48f2a",
-      "sha256:997edb41a88b81ff33258a52798e5d0f66ecb14c0d4d56d19e99395e93b36202",
-      "sha256:f4362f7c7402b084349ee5574c3ef617a119789075da8827c938b7cb96c9d1f9",
-      "sha256:448fbcd055d54fb525494267d699e229199c71f33de7384873df43e220507d10",
-      "sha256:ea9f71ba427c0d2e5f4390cfc513a297c9d9f512ad92779776a27b01e85f7f68",
-      "sha256:5d80d3ee7e62e98e9c27b44c56733bfdb6c9984bfaafed38c02e542e1c7e2291",
-      "sha256:e63a290db8c09a231d0db83ab265120671632559d7ffcae8c20831ccbe31e8d4",
-      "sha256:bc2f0cbf8ea9ba42af571d9b674fbd1d49204dc596dd6097e6d7903b3fd48e4a",
-      "sha256:c7d129f6071a32d820288d2762913c39ff9603e4e598f80075880453be554dbd"
+      "sha256:09ea37fc795c4beb0485f043639bc45498db7033277a3df60a198b1814bb51ee",
+      "sha256:72148cb8f79cf70cc5667f77b8e88fc0e9627b0424844378a46cd42c31d46a40",
+      "sha256:44d12eacdb42fb49add214bc4e081916328a681b5700eba03fd7c3bee2c957c2",
+      "sha256:a6b34de82f9ad4dca03c537d4f06031978484964a4a6b331667677594bac057e",
+      "sha256:16cc48a98dfe76dd7dec90422b1515e0a11cf118896414507a1856973e4df7e9",
+      "sha256:53ce241b22e8574d1b2cca78c6a9e8559c1edf41c6caf8a91c67bbeeb6d6b976",
+      "sha256:bc4eb2e353626c353dfe590ac5b0e555ed5859663ec7e27e874e9c205c9db4dd",
+      "sha256:9473a6c8716a42ff49902f1d7823dd33e2ad9c7ba06f37514161420691c4303e"
     ],
     "RepoTags": [
       "feedguard:v2.0.0"
     ],
     "RepoDigests": [
-      "feedguard@sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a"
+      "feedguard@sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340"
     ],
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2026-07-31T04:55:05.800801142Z",
+      "created": "2026-07-31T05:13:56.432222755Z",
       "history": [
         {
           "created": "2026-02-23T00:00:00Z",
@@ -133,71 +133,71 @@
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY pyproject.toml README.md ./ # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY src ./src # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY configs ./configs # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY alembic.ini ./ # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY migrations ./migrations # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY artifacts/production ./artifacts/production # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:54:48Z",
+          "created": "2026-07-31T05:13:33Z",
           "created_by": "COPY data/fixtures ./data/fixtures # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "RUN |1 FEEDGUARD_IMAGE_REVISION=v2.0.0 /bin/sh -c python -m pip install --no-cache-dir --no-deps .     \u0026\u0026 python -m pip uninstall --yes pip setuptools wheel jaraco.context     \u0026\u0026 chown -R feedguard:feedguard /app # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "USER feedguard",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "EXPOSE [8000/tcp]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "VOLUME [/data]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "HEALTHCHECK \u0026{[\"CMD-SHELL\" \"python -c \\\"import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)); raise SystemExit(0 if d.get('status') == 'ready' else 1)\\\"\"] \"10s\" \"3s\" \"10s\" \"0s\" '\\x03'}",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-07-31T04:55:05Z",
+          "created": "2026-07-31T05:13:56Z",
           "created_by": "CMD [\"python\" \"-m\" \"uvicorn\" \"feedguard.api.app:app\" \"--host\" \"0.0.0.0\" \"--port\" \"8000\" \"--workers\" \"1\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -215,14 +215,14 @@
           "sha256:d44cfe9b8d169dcb03de1cdbfa2690538520fb1ae45cfd51f7e0e82dcd2b38aa",
           "sha256:94aa9f00da48aa0dd4be17b11814b42312417f218bf8849b9482dd88ffbf76ad",
           "sha256:d57e5bfd7d23d0081832c0d7fc5d1e844e10d841ce7b63f1a779609987c48f2a",
-          "sha256:997edb41a88b81ff33258a52798e5d0f66ecb14c0d4d56d19e99395e93b36202",
-          "sha256:f4362f7c7402b084349ee5574c3ef617a119789075da8827c938b7cb96c9d1f9",
-          "sha256:448fbcd055d54fb525494267d699e229199c71f33de7384873df43e220507d10",
-          "sha256:ea9f71ba427c0d2e5f4390cfc513a297c9d9f512ad92779776a27b01e85f7f68",
-          "sha256:5d80d3ee7e62e98e9c27b44c56733bfdb6c9984bfaafed38c02e542e1c7e2291",
-          "sha256:e63a290db8c09a231d0db83ab265120671632559d7ffcae8c20831ccbe31e8d4",
-          "sha256:bc2f0cbf8ea9ba42af571d9b674fbd1d49204dc596dd6097e6d7903b3fd48e4a",
-          "sha256:c7d129f6071a32d820288d2762913c39ff9603e4e598f80075880453be554dbd"
+          "sha256:09ea37fc795c4beb0485f043639bc45498db7033277a3df60a198b1814bb51ee",
+          "sha256:72148cb8f79cf70cc5667f77b8e88fc0e9627b0424844378a46cd42c31d46a40",
+          "sha256:44d12eacdb42fb49add214bc4e081916328a681b5700eba03fd7c3bee2c957c2",
+          "sha256:a6b34de82f9ad4dca03c537d4f06031978484964a4a6b331667677594bac057e",
+          "sha256:16cc48a98dfe76dd7dec90422b1515e0a11cf118896414507a1856973e4df7e9",
+          "sha256:53ce241b22e8574d1b2cca78c6a9e8559c1edf41c6caf8a91c67bbeeb6d6b976",
+          "sha256:bc4eb2e353626c353dfe590ac5b0e555ed5859663ec7e27e874e9c205c9db4dd",
+          "sha256:9473a6c8716a42ff49902f1d7823dd33e2ad9c7ba06f37514161420691c4303e"
         ]
       },
       "config": {
@@ -320,44 +320,44 @@
         "DiffID": "sha256:d57e5bfd7d23d0081832c0d7fc5d1e844e10d841ce7b63f1a779609987c48f2a"
       },
       {
-        "Size": 13312,
-        "Digest": "sha256:8fd32eaec1536922d061b78498a00062c148772a14fe1f49a843f9d863729ddc",
-        "DiffID": "sha256:997edb41a88b81ff33258a52798e5d0f66ecb14c0d4d56d19e99395e93b36202"
+        "Size": 14336,
+        "Digest": "sha256:822048441192d870b75bd33a69f0469f6a7d964a6c65f0ccfcffc555e4288b6e",
+        "DiffID": "sha256:09ea37fc795c4beb0485f043639bc45498db7033277a3df60a198b1814bb51ee"
       },
       {
-        "Size": 717312,
-        "Digest": "sha256:38761d8b0d7d2df8f65f13d06bcbf3b507118cc3990025a00d65116a6f1667cb",
-        "DiffID": "sha256:f4362f7c7402b084349ee5574c3ef617a119789075da8827c938b7cb96c9d1f9"
+        "Size": 718336,
+        "Digest": "sha256:5faae6c1b4d157c40c3b2b9882715673b77040c9cc82c4f3b29a1ab0ca0b10b3",
+        "DiffID": "sha256:72148cb8f79cf70cc5667f77b8e88fc0e9627b0424844378a46cd42c31d46a40"
       },
       {
         "Size": 11776,
-        "Digest": "sha256:de673e601c12b26e0eedd5af2ffc76b1dac9a1095b377c15be0ccc0c7eb0bf54",
-        "DiffID": "sha256:448fbcd055d54fb525494267d699e229199c71f33de7384873df43e220507d10"
+        "Digest": "sha256:aec11cf040686592cd5f03bcfd76ae1fc8f25df16ba80fe44bb627f43e97b4eb",
+        "DiffID": "sha256:44d12eacdb42fb49add214bc4e081916328a681b5700eba03fd7c3bee2c957c2"
       },
       {
         "Size": 3072,
-        "Digest": "sha256:51860b9b98ac8007186a09ac369cbb64bdb2da40f5cfea2d8148b984452f45e6",
-        "DiffID": "sha256:ea9f71ba427c0d2e5f4390cfc513a297c9d9f512ad92779776a27b01e85f7f68"
+        "Digest": "sha256:8d5f82ecfe7916c8a3573351dedebc140329721cb245dcae532e7e0ecf17f5c7",
+        "DiffID": "sha256:a6b34de82f9ad4dca03c537d4f06031978484964a4a6b331667677594bac057e"
       },
       {
         "Size": 55296,
-        "Digest": "sha256:e7e8cd6fcbfb4d3231642b11fcf08c82d3ddf99ac9b540a7f13823fe07d5d97d",
-        "DiffID": "sha256:5d80d3ee7e62e98e9c27b44c56733bfdb6c9984bfaafed38c02e542e1c7e2291"
+        "Digest": "sha256:e76c582ede32308e7965da0d26b09d48e8881c700b7673246bb17b861ffcb409",
+        "DiffID": "sha256:16cc48a98dfe76dd7dec90422b1515e0a11cf118896414507a1856973e4df7e9"
       },
       {
         "Size": 2042368,
-        "Digest": "sha256:a9c90e41daf18c7dfea73e414d8e26ee7886788327ec2831d8d1da29c757804b",
-        "DiffID": "sha256:e63a290db8c09a231d0db83ab265120671632559d7ffcae8c20831ccbe31e8d4"
+        "Digest": "sha256:94a9145096dd97cb86afd33f8820f8d4ab784ae164bf2809b1fc80606cab1373",
+        "DiffID": "sha256:53ce241b22e8574d1b2cca78c6a9e8559c1edf41c6caf8a91c67bbeeb6d6b976"
       },
       {
         "Size": 10752,
-        "Digest": "sha256:ab0ed302eeffd6cf67bfefb09e97544ef15bfbb65a1ae01a779d1467f0072f7b",
-        "DiffID": "sha256:bc2f0cbf8ea9ba42af571d9b674fbd1d49204dc596dd6097e6d7903b3fd48e4a"
+        "Digest": "sha256:03db9b289e468f43a66d586dbff635c62354e45d549cd462219ed978e30f08c4",
+        "DiffID": "sha256:bc4eb2e353626c353dfe590ac5b0e555ed5859663ec7e27e874e9c205c9db4dd"
       },
       {
-        "Size": 5342208,
-        "Digest": "sha256:718e0a98a973d33b3c2df967db29712676b8b18edd2f194e48b82f6dd8b9240c",
-        "DiffID": "sha256:c7d129f6071a32d820288d2762913c39ff9603e4e598f80075880453be554dbd"
+        "Size": 5348864,
+        "Digest": "sha256:8b8cf2ac85573d3d5a56b253e7ccd0837ef8d570055433ed07a6954af33f949b",
+        "DiffID": "sha256:9473a6c8716a42ff49902f1d7823dd33e2ad9c7ba06f37514161420691c4303e"
       }
     ]
   },
@@ -1380,10 +1380,15 @@
           "VendorSeverity": {
             "amazon": 1,
             "azure": 1,
+            "julia": 1,
             "photon": 1,
             "redhat": 1
           },
           "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+              "V3Score": 2.9
+            },
             "redhat": {
               "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
               "V3Score": 2.9
@@ -1392,8 +1397,10 @@
           "References": [
             "https://access.redhat.com/security/cve/CVE-2026-57062",
             "https://blog.calif.io/p/how-to-format-a-ciphertext",
+            "https://github.com/advisories/GHSA-m6x2-4hhh-669j",
             "https://nvd.nist.gov/vuln/detail/CVE-2026-57062",
             "https://www.cve.org/CVERecord?id=CVE-2026-57062",
+            "https://www.gnupg.org/download",
             "https://www.gnupg.org/download/"
           ],
           "PublishedDate": "2026-06-23T18:18:10.973Z",
@@ -9439,7 +9446,8 @@
           "VendorSeverity": {
             "amazon": 3,
             "nvd": 3,
-            "redhat": 3
+            "redhat": 3,
+            "rocky": 3
           },
           "CVSS": {
             "nvd": {
@@ -9454,6 +9462,9 @@
           "References": [
             "http://www.openwall.com/lists/oss-security/2026/05/26/4",
             "https://access.redhat.com/security/cve/CVE-2026-9538",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2481315",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-9538",
+            "https://errata.rockylinux.org/RLSA-2026:48225",
             "https://github.com/jib/archive-tar-new/commit/f9af01426038e29d9578825a0cd3626946ab08c7.patch",
             "https://metacpan.org/release/BINGOS/Archive-Tar-3.10/changes",
             "https://nvd.nist.gov/vuln/detail/CVE-2026-9538",

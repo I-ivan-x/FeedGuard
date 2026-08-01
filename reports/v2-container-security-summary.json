@@ -1,7 +1,7 @@
 {
   "schema_version": "feedguard-container-security-summary-v1",
   "image": "feedguard:v2.0.0",
-  "image_digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+  "image_digest": "sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340",
   "dependency_audit": {
     "tool": "pip-audit 2.10.1",
     "service_dependencies": 39,
@@ -51,5 +51,5 @@
     "uid": 999,
     "non_root": true
   },
-  "image_size_bytes": 196689347
+  "image_size_bytes": 196692052
 }

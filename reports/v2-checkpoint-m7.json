@@ -1,0 +1,73 @@
+{
+  "checkpoint": "M7-final-acceptance",
+  "status": "passed",
+  "audit_date": "2026-08-01",
+  "quality": {
+    "tests_passed": 83,
+    "tests_failed": 0,
+    "coverage_percent": 81.47628403031153,
+    "coverage_threshold_percent": 80,
+    "ruff_check": "passed",
+    "ruff_format": "passed",
+    "strict_mypy": "passed",
+    "structured_evidence_validation": "passed",
+    "openapi_paths": 18
+  },
+  "performance": {
+    "catalog_size": 5000,
+    "batch_size": 100,
+    "concurrency": 1,
+    "warmup_runs": 3,
+    "measured_runs": 30,
+    "p50_seconds": 2.462958950000939,
+    "p95_seconds": 2.6326245999989624,
+    "maximum_seconds": 2.72901660000025,
+    "target_p95_seconds": 5.0,
+    "passed": true,
+    "report": "reports/performance.json"
+  },
+  "release": {
+    "release": "feedguard-v2.0.0",
+    "image_digest": "sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340",
+    "image_size_bytes": 196692052,
+    "runtime_user": "feedguard",
+    "bundle_schema": 2,
+    "manifest_checksum": "8e7193bab53cae0a98ce306744c75b037ff410045f4aed6976834731c51935b4",
+    "signature_key_id": "2055f60268ecb516",
+    "database_revision": "0003_audit",
+    "source_tree_sha256": "aa0ecc579d023faf590c0e1ae7966ab718243fc4ad855f9cf03bd8636151e55a"
+  },
+  "runtime": {
+    "container_smoke": "reports/v2-container-smoke.json",
+    "observability_smoke": "reports/v2-observability-smoke.json",
+    "rollback_smoke": "reports/v2-rollback-smoke.json",
+    "monitoring_baseline_resolved_in_container": true,
+    "core_healthy_after_observability_stop": true,
+    "private_key_packaged": false,
+    "trivy_fixable_critical": 0,
+    "trivy_fixable_high": 0,
+    "dependency_audit_vulnerabilities": 0,
+    "sbom": "reports/sbom-service.cdx.json"
+  },
+  "documentation": {
+    "readme_v2": true,
+    "data_card_v2": true,
+    "model_card_v2": true,
+    "evaluation_report_v2": true,
+    "operations_runbook": true,
+    "threat_model": true,
+    "release_checklist": true,
+    "api_guide": true,
+    "architecture": true,
+    "limitations": true,
+    "demo_screenshots": [
+      "reports/screenshots/v2-overview.png",
+      "reports/screenshots/v2-review-detail.png",
+      "reports/screenshots/v2-patch-verified.png",
+      "reports/screenshots/v2-release-evidence.png",
+      "reports/screenshots/v2-monitoring-gate.png",
+      "reports/screenshots/v2-audit-chain.png"
+    ]
+  },
+  "evidence": "docs/RELEASE_EVIDENCE_V2.md"
+}

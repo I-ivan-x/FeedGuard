@@ -134,3 +134,19 @@ def test_signed_v2_release_evidence_is_queryable(tmp_path: Path) -> None:
         assert release["release_evidence"]["database_schema_revision"] == "0003_audit"
         assert release["database_schema_revision"] == "0003_audit"
     database.close()
+
+
+@pytest.mark.integration
+def test_monitoring_uses_baseline_from_verified_bundle_by_default(tmp_path: Path) -> None:
+    database = Database(f"sqlite:///{(tmp_path / 'bundle-baseline.db').as_posix()}")
+    app = create_app(database=database, bundle_root=Path("artifacts/production"))
+    with TestClient(app) as full_client:
+        response = full_client.get(
+            "/v2/monitoring/drift",
+            headers={"X-API-Key": "dev-reviewer-key"},
+        )
+        assert response.status_code == 200
+        report = response.json()
+        assert report["baseline_version"] == "monitoring-baseline-wdc-blocking-queries-v2"
+        assert report["baseline_checksum"] is not None
+    database.close()

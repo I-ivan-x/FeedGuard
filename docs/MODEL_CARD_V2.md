@@ -42,6 +42,11 @@ The offline challenger is intended for:
 
 Exact run IDs and metrics are recorded in `reports/v2-cascade-evaluation.json`.
 
+The local MLflow registered model is `FeedGuardEntityMatcher`. Alias `champion` points to
+`e1-tfidf-lr-v1` (version 1, `online_cpu`) and alias `candidate` points to
+`e3-cross-encoder-onnx-fp32-v2` (version 2, `offline_shadow`). Registry aliases record the offline
+decision only; the service uses the immutable signed bundle and does not query MLflow at runtime.
+
 ## Limits
 
 - The cascade candidate experiment evaluates only E1 top-2 pairs and is not directly comparable
@@ -51,3 +56,5 @@ Exact run IDs and metrics are recorded in `reports/v2-cascade-evaluation.json`.
   cascade results.
 - Calibration profiles remain hypothetical sensitivity analyses.
 - The WDC benchmark is not human-adjudicated merchant traffic.
+- Reviewer decisions are local human evidence with a minimum-sample gate; they are not silently
+  substituted for WDC labels or used for automatic retraining.

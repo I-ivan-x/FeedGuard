@@ -20,6 +20,9 @@
    dependency, profile, and—on schema v2—signature verification.
 4. Migrations cross a schema boundary and require a verified SQLite backup first.
 5. Reviewer feedback is human input, not WDC ground truth and not an automatic merge command.
+6. Prometheus/Grafana scrape and visualize service metrics but are optional local components.
+7. SBOM, dependency audit, container scan, image digest, and release evidence cross a build
+   supply-chain boundary before an immutable release is accepted.
 
 ## Threats and controls
 
@@ -35,6 +38,9 @@
 | Corrupt or substituted model | File checksums, manifest checksum, contract checks, Ed25519 schema-v2 signature | Trusted public-key registry must itself be distributed safely |
 | Private signing-key disclosure | Private PEM lives under ignored `.secrets/`; only public raw key is committed; key is not copied into bundle | Local workstation security remains the operator's responsibility |
 | Misleading drift/quality claim | Frozen baseline/window checksums, sample gates, explicit synthetic scope | Local windows are not claimed to be live production traffic |
+| Vulnerable service dependency | Pinned service requirements, CycloneDX SBOM, pip-audit, container scan and explicit unfixed-findings report | Scanner databases and upstream base-image fixes change over time |
+| Observability outage | Core service has no dependency on Prometheus/Grafana; profile smoke verifies separation | Metrics history and dashboards are local only |
+| Misreported image/schema | Release endpoint exposes image digest, source hash, manifest checksum and Alembic revision; rollback uses matching snapshot metadata | Local image digest must be regenerated after a rebuild |
 
 ## Fail-closed boundaries
 

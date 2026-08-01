@@ -3,16 +3,16 @@
   "release": "feedguard-v2.0.0",
   "artifact": {
     "bundle_schema_version": 2,
-    "manifest_checksum": "0fa52b3cd96738bd6897d146c33022c92b9885a2ffacdbae56546a4c1db3d839",
+    "manifest_checksum": "8e7193bab53cae0a98ce306744c75b037ff410045f4aed6976834731c51935b4",
     "signature_algorithm": "Ed25519",
     "signature_key_id": "2055f60268ecb516",
-    "signature_file_sha256": "4908c9567d7052d684025044a0554e204747e38e7a4d36ddb09d3123a5c39b43",
-    "source_tree_sha256": "7b111970462e6864bc2bf9aecfb6839970dd06ee7bf3d2a5ee8bd83599180800",
+    "signature_file_sha256": "87bced1dcfd2ddeba8067e6d80d37eb416a00d07a3cb2a7d8e7edff00e18be40",
+    "source_tree_sha256": "aa0ecc579d023faf590c0e1ae7966ab718243fc4ad855f9cf03bd8636151e55a",
     "monitoring_baseline_checksum": "630c436dce93b6ad8fa89ef070a68327fbec224bcc1add6347237a7146301186"
   },
   "database": {
     "schema_revision": "0003_audit",
-    "rollback_backup_sha256": "0835806bd2c534882a03e88b6ba3859b535b5c1f12b6e3c44b4985b96815f5d9"
+    "rollback_backup_sha256": "b8a670bdb475944ca972f752c6539f3eaf3c64db9305abcbb3e7bc1fdde5ec6c"
   },
   "model_registry": {
     "name": "FeedGuardEntityMatcher",
@@ -30,8 +30,8 @@
   },
   "image": {
     "reference": "feedguard:v2.0.0",
-    "digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
-    "size_bytes": 196689347,
+    "digest": "sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340",
+    "size_bytes": 196692052,
     "user": "feedguard",
     "cpu_only": true
   },
@@ -42,7 +42,10 @@
     "sbom": "reports/sbom-service.cdx.json",
     "dependency_audit": "reports/dependency-audit.json",
     "container_scan": "reports/container-trivy-final.json",
-    "mlflow_registry": "reports/v2-mlflow-registry.json"
+    "mlflow_registry": "reports/v2-mlflow-registry.json",
+    "mlflow_run_audit": "reports/v2-mlflow-run-audit.json",
+    "final_checkpoint": "reports/v2-checkpoint-m7.json",
+    "performance": "reports/performance.json"
   },
   "status": "passed"
 }

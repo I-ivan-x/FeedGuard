@@ -18,6 +18,38 @@ $py = 'C:\Users\LEGION\.conda\envs\pytorch_env\python.exe'
 Readiness reports the SQLite settings, Alembic revision, model mode, and audit-chain state.
 `GET /v2/audit/verify` is authenticated but remains available when the chain is invalid.
 
+For the verified container release:
+
+```powershell
+docker compose up -d
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/health/ready
+Invoke-RestMethod http://127.0.0.1:8000/v2/releases/current `
+  -Headers @{"X-API-Key" = "dev-admin-key"}
+```
+
+The expected schema head is `0003_audit`. One worker and the `feedguard-data` local volume are
+mandatory runtime contracts.
+
+## Runtime configuration
+
+| Variable | Purpose |
+|---|---|
+| `FEEDGUARD_DB_URL` | SQLite URL; default container path is `/data/feedguard.db` |
+| `FEEDGUARD_BUNDLE_PATH` | signed production bundle |
+| `FEEDGUARD_TRUSTED_PUBLIC_KEYS` | Ed25519 public-key registry |
+| `FEEDGUARD_REVIEWER_KEY`, `FEEDGUARD_OPERATOR_KEY`, `FEEDGUARD_ADMIN_KEY` | local role keys |
+| `FEEDGUARD_SESSION_SECRET` | UI session signature secret |
+| `FEEDGUARD_SECURE_COOKIES` | set to `1` only when served through HTTPS |
+| `FEEDGUARD_BACKUP_DIR` | verified backup metadata/database directory |
+| `FEEDGUARD_FEEDBACK_EXPORT_DIR` | local feedback export directory |
+| `FEEDGUARD_MONITORING_BASELINE` | signed monitoring baseline path |
+| `FEEDGUARD_IMAGE_DIGEST` | release evidence surfaced by the API/UI |
+| `FEEDGUARD_IMAGE_REVISION` | Docker build label; set to the immutable release name |
+| `FEEDGUARD_CONFIG_DIR` | versioned runtime configuration root |
+
+Never use the checked-in development keys or session secret for a shared deployment.
+
 ## Migration procedure
 
 1. Stop the single service writer.
@@ -80,6 +112,41 @@ The private path is ignored by Git and must never enter the image, artifact dire
 Schema-v2 bundles fail closed if the signature is missing, references an unknown key, or no longer
 matches the manifest.
 
+The final release can be inspected without the private key:
+
+```powershell
+& $py scripts/sign_release.py verify `
+  --manifest artifacts/production/manifest.json `
+  --public-registry configs/trusted_public_keys.json
+Get-Content -Raw reports/v2-release-evidence.json
+```
+
+The release index records manifest/signature/source/baseline checksums, image digest, database
+revision, rollback snapshot checksum, registry aliases, and linked smoke evidence.
+
+## Observability profile
+
+```powershell
+docker compose --profile observability up -d
+docker compose --profile observability ps
+```
+
+Prometheus is available at `127.0.0.1:9090`; Grafana is at `127.0.0.1:3000` with the provisioned
+FeedGuard overview dashboard. Stop either or both containers and confirm `/health/ready` remains
+healthy. They are optional consumers of `/metrics`, not service dependencies.
+
+## Rollback
+
+- **v2 application rollback:** stop the writer, verify a revision `0003_audit` backup, restore to
+  a new target/volume, then start the exact v2 image digest against that target.
+- **v1 snapshot rollback:** use the v1 image only with a v1 snapshot. Never point a v1 image at a
+  migrated v2 database.
+- Verify `/health/ready`, `/v2/audit/verify` (v2 only), row counts, and a known scan/patch before
+  switching traffic.
+
+Executed rollback evidence, including both exact image digests and the v2 backup checksum, is in
+`reports/v2-rollback-smoke.json`.
+
 ## Recovery decision table
 
 | Failure | Service mode | Operator action |
@@ -89,3 +156,5 @@ matches the manifest.
 | Audit chain invalid | Read-only diagnostics; mutations blocked | Restore verified DB to a new target |
 | Migration failure | Old DB plus verified pre-migration backup retained | Diagnose on a copy, then retry |
 | Backup verification failure | No restore | Select another backup or recreate one |
+| Prometheus/Grafana unavailable | Core service remains healthy | Restore profile independently |
+| Container scan has unfixed upstream findings | Release decision remains evidence-based | Review `v2-container-security-summary.json`; rebuild when fixes exist |

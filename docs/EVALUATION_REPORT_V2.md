@@ -52,3 +52,17 @@ These are explicitly component metrics, not full cascade metrics.
 The final mode is `E1 online champion + FP32 offline shadow`; INT8 is rejected. This gives v2 a
 reproducible neural challenger, export parity, quantization evidence, and MLflow comparison
 without weakening latency or review-queue policy.
+
+## Final system gates
+
+- Full suite: 83 passed; combined statement/branch coverage `81.48%` against an `80%` gate.
+- Online E1 service: Catalog=5,000, batch=100, concurrency=1, 30 measured scans, p50 `2.46s`,
+  p95 `2.63s`, maximum `2.73s`.
+- Service dependency audit: 39 dependencies, 0 known vulnerabilities at audit time.
+- Final container scan: 0 fixable critical/high findings; remaining unfixed upstream findings are
+  disclosed in `reports/v2-container-security-summary.json`.
+- Runtime image: 196,689,347 bytes, non-root UID 999, no Torch/CUDA/MLflow/ONNX runtime or
+  training data.
+
+These system results validate the bounded local reference deployment. They do not change the
+offline model-quality interpretation above.

@@ -18,7 +18,7 @@
   },
   "code_version": {
     "scheme": "sha256-source-tree-v1",
-    "sha256": "7b111970462e6864bc2bf9aecfb6839970dd06ee7bf3d2a5ee8bd83599180800"
+    "sha256": "aa0ecc579d023faf590c0e1ae7966ab718243fc4ad855f9cf03bd8636151e55a"
   },
   "data_manifest_sha256": "0b966f136fbe9bf3ce9dafe200adf8767d04164485c65baf0255bf922daeae20",
   "evaluation": {
@@ -38,10 +38,10 @@
     "feature_schema.json": "cd7dc814a24f38533dc0788dc8da63cc8d16d8c991762f6a1f3a44320be436e5",
     "matcher/matcher.joblib": "88424c9f00b685fa08b15a98e8f3795de5c1bc39378ee18d24841c286969ad14",
     "model_signature.json": "d8280d208e540038ffd81cccc228868b4e296af7cb9d9734c6f5349dfddb7bc3",
-    "monitoring_baseline.json": "72b734b1b8c2c54fbccd8a489b92ef207e567ef450345eeaa06f0b48fd648054",
-    "release_evidence.json": "b97b737d2d03a2e9f9eb47315d5cf2473e8ea401bca302c0dc5b560bc847112e"
+    "monitoring_baseline.json": "81dfe594e9b7c6e45e9bbd629c1493b201488f07cc472612b8a56a33475e76ab",
+    "release_evidence.json": "a7e73f244fa56d535db8d522e08328523a8808498ae29fa24bad40bec8978da6"
   },
-  "manifest_checksum": "0fa52b3cd96738bd6897d146c33022c92b9885a2ffacdbae56546a4c1db3d839",
+  "manifest_checksum": "8e7193bab53cae0a98ce306744c75b037ff410045f4aed6976834731c51935b4",
   "matcher": {
     "experiment": "e1-tfidf-lr-v1",
     "path": "matcher/matcher.joblib",

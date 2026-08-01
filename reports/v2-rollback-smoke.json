@@ -1,19 +1,19 @@
 {
   "schema_version": "feedguard-rollback-smoke-v1",
   "v2": {
-    "image_digest": "sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a",
+    "image_digest": "sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340",
     "database_revision": "0003_audit",
-    "backup_sha256": "0835806bd2c534882a03e88b6ba3859b535b5c1f12b6e3c44b4985b96815f5d9",
+    "backup_sha256": "b8a670bdb475944ca972f752c6539f3eaf3c64db9305abcbb3e7bc1fdde5ec6c",
     "restored_row_counts": {
-      "audit_events": 8,
-      "findings": 2,
+      "audit_events": 12,
+      "findings": 3,
       "master_records": 3,
-      "patch_executions": 4,
-      "patches": 2,
-      "products": 2,
-      "review_decisions": 2,
-      "review_tasks": 2,
-      "scans": 2
+      "patch_executions": 6,
+      "patches": 3,
+      "products": 3,
+      "review_decisions": 3,
+      "review_tasks": 3,
+      "scans": 3
     },
     "audit_chain_valid": true,
     "reported_image_digest_matches_runtime": true,

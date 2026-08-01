@@ -123,15 +123,20 @@ def create_app(
         feedback_export_root
         or Path(os.getenv("FEEDGUARD_FEEDBACK_EXPORT_DIR", "data/feedback_exports")),
     )
+    configured_monitoring_baseline = os.getenv("FEEDGUARD_MONITORING_BASELINE")
+    bundled_monitoring_baseline: Path | None = None
+    if bundle is not None:
+        baseline_metadata = bundle.manifest.get("monitoring_baseline")
+        if isinstance(baseline_metadata, dict):
+            baseline_relative_path = baseline_metadata.get("path")
+            if isinstance(baseline_relative_path, str):
+                bundled_monitoring_baseline = selected_root / baseline_relative_path
     monitoring_service = MonitoringService(
         db,
         monitoring_baseline_path
-        or Path(
-            os.getenv(
-                "FEEDGUARD_MONITORING_BASELINE",
-                "artifacts/monitoring/monitoring_baseline.json",
-            )
-        ),
+        or (Path(configured_monitoring_baseline) if configured_monitoring_baseline else None)
+        or bundled_monitoring_baseline
+        or Path("artifacts/monitoring/monitoring_baseline.json"),
     )
 
     app = FastAPI(

@@ -2,20 +2,25 @@
   "schema_version": "feedguard-observability-smoke-v1",
   "compose_profile": "observability",
   "prometheus": {
-    "image": "prom/prometheus:v3.5.0",
     "feedguard_target": "up",
-    "port": 9090
+    "port": 9090,
+    "image": "prom/prometheus:v3.5.0"
   },
   "grafana": {
-    "image": "grafana/grafana:12.1.0",
-    "database": "ok",
+    "port": 3000,
     "dashboard_uid": "feedguard-v2-overview",
-    "port": 3000
+    "database": "ok",
+    "image": "grafana/grafana:12.1.0"
   },
+  "core_with_observability": {
+    "audit_chain_valid": true,
+    "model_available": true,
+    "status": "ready"
+  },
+  "status": "passed",
   "core_without_observability": {
     "status": "ready",
     "model_available": true,
     "audit_chain_valid": true
-  },
-  "status": "passed"
+  }
 }

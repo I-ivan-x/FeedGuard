@@ -10,7 +10,7 @@ services:
       FEEDGUARD_DB_URL: sqlite:////data/feedguard.db
       FEEDGUARD_BUNDLE_PATH: /app/artifacts/production
       FEEDGUARD_TRUSTED_PUBLIC_KEYS: /app/configs/trusted_public_keys.json
-      FEEDGUARD_IMAGE_DIGEST: ${FEEDGUARD_IMAGE_DIGEST:-sha256:fca600ecb4ec1eeca5dea86ab35f53ab9d8c23d9d54327cbc0dd375d743dfd8a}
+      FEEDGUARD_IMAGE_DIGEST: ${FEEDGUARD_IMAGE_DIGEST:-sha256:95522245308cd69b0ac8e5626bbd2cbaa3bd35cc5dfade92c208cf7884051340}
       FEEDGUARD_REVIEWER_KEY: ${FEEDGUARD_REVIEWER_KEY:-dev-reviewer-key}
       FEEDGUARD_OPERATOR_KEY: ${FEEDGUARD_OPERATOR_KEY:-dev-operator-key}
       FEEDGUARD_ADMIN_KEY: ${FEEDGUARD_ADMIN_KEY:-dev-admin-key}

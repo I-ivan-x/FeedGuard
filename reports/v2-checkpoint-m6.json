@@ -3,9 +3,9 @@
   "status": "passed",
   "release": "feedguard-v2.0.0",
   "quality_gates": {
-    "tests_passed": 82,
+    "tests_passed": 83,
     "tests_failed": 0,
-    "coverage_percent": 81.45956607495069,
+    "coverage_percent": 81.47628403031153,
     "coverage_threshold_percent": 80,
     "ruff_check": "passed",
     "ruff_format": "passed",

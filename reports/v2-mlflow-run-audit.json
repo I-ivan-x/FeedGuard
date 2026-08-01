@@ -1,0 +1,45 @@
+{
+  "schema_version": "feedguard-mlflow-run-audit-v1",
+  "tracking_uri": "sqlite:///mlflow.db",
+  "data_manifest_sha256": "0b966f136fbe9bf3ce9dafe200adf8767d04164485c65baf0255bf922daeae20",
+  "candidate_ids_sha256": "36407811eba41dfa35f90a5346934e38ec1972ef29448a3144573014e742479b",
+  "unseen_split_sha256": "815e0434f6a6a1014ca348a2c52da43946ab988ce39733716f49753c0af7cf18",
+  "threshold_selection": "frozen_before_test_and_demo",
+  "runs": {
+    "V2-E0-v1-champion-replay": {
+      "run_id": "d59d5ad45c774b5a8b6d8ff2538dec04",
+      "status": "FINISHED",
+      "parameter_count": 6,
+      "metric_count": 3,
+      "artifact": "evaluation/v1-regression-baseline.json",
+      "baseline_metric_differences": {
+        "unseen_pr_auc": 0.0,
+        "profile10_queue_precision": 0.0,
+        "profile10_matched_query_recall": 0.0
+      }
+    },
+    "V2-E1-fp32-cascade": {
+      "run_id": "f2e7793340274847a304e976bcfcc55b",
+      "status": "FINISHED",
+      "parameter_count": 6,
+      "metric_count": 6,
+      "artifact": "evaluation/cascade_evaluation.json"
+    },
+    "V2-E2-int8-cascade": {
+      "run_id": "29a8fe66ed734f49a52a4ddc2a09a2b8",
+      "status": "FINISHED",
+      "parameter_count": 6,
+      "metric_count": 6,
+      "artifact": "evaluation/cascade_evaluation.json"
+    },
+    "V2-A1-no-challenger": {
+      "run_id": "39d6bdf3e1ff41e4bbd9edec26286b10",
+      "status": "FINISHED",
+      "parameter_count": 6,
+      "metric_count": 4,
+      "artifact": "evaluation/v1-regression-baseline.json"
+    }
+  },
+  "all_runs_have_data_hashes_parameters_metrics_and_artifacts": true,
+  "status": "passed"
+}

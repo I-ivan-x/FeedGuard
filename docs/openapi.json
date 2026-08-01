@@ -1,489 +1,431 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "FeedGuard",
-    "description": "Single-instance product feed quality reference service. Duplicate findings are review-only; v1 never auto-merges or deletes.",
-    "version": "0.1.0"
-  },
-  "paths": {
-    "/v1/scans": {
-      "post": {
-        "summary": "Create Scan",
-        "operationId": "create_scan_v1_scans_post",
-        "parameters": [
-          {
-            "name": "X-API-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScanRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanResult"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/scans/{scan_id}": {
-      "get": {
-        "summary": "Get Scan",
-        "operationId": "get_scan_v1_scans__scan_id__get",
-        "parameters": [
-          {
-            "name": "scan_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Scan Id"
-            }
-          },
-          {
-            "name": "X-API-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanResult"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/patches/{patch_id}/approve": {
-      "post": {
-        "summary": "Approve Patch",
-        "operationId": "approve_patch_v1_patches__patch_id__approve_post",
-        "parameters": [
-          {
-            "name": "patch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Patch Id"
-            }
-          },
-          {
-            "name": "X-API-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApprovalRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PatchResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/patches/{patch_id}/apply": {
-      "post": {
-        "summary": "Apply Patch",
-        "operationId": "apply_patch_v1_patches__patch_id__apply_post",
-        "parameters": [
-          {
-            "name": "patch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Patch Id"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Idempotency-Key"
-            }
-          },
-          {
-            "name": "X-API-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PatchResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/patches/{patch_id}/rollback": {
-      "post": {
-        "summary": "Rollback Patch",
-        "operationId": "rollback_patch_v1_patches__patch_id__rollback_post",
-        "parameters": [
-          {
-            "name": "patch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Patch Id"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Idempotency-Key"
-            }
-          },
-          {
-            "name": "X-API-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PatchResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/model": {
-      "get": {
-        "summary": "Model Info",
-        "operationId": "model_info_v1_model_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Model Info V1 Model Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/health/live": {
-      "get": {
-        "summary": "Live",
-        "operationId": "live_health_live_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Live Health Live Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/health/ready": {
-      "get": {
-        "summary": "Ready",
-        "operationId": "ready_health_ready_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Ready Health Ready Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/metrics": {
-      "get": {
-        "summary": "Prometheus Metrics",
-        "operationId": "prometheus_metrics_metrics_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      }
-    }
-  },
   "components": {
     "schemas": {
       "ApprovalRequest": {
+        "additionalProperties": false,
         "properties": {
           "reason": {
-            "type": "string",
             "maxLength": 1000,
             "minLength": 3,
-            "title": "Reason"
+            "title": "Reason",
+            "type": "string"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "reason"
         ],
-        "title": "ApprovalRequest"
+        "title": "ApprovalRequest",
+        "type": "object"
       },
-      "Evidence": {
+      "AuditVerification": {
+        "additionalProperties": false,
         "properties": {
-          "source": {
-            "type": "string",
-            "title": "Source"
+          "chain_version": {
+            "default": 1,
+            "title": "Chain Version",
+            "type": "integer"
           },
-          "rule_version": {
-            "type": "string",
-            "title": "Rule Version"
+          "event_count": {
+            "minimum": 0.0,
+            "title": "Event Count",
+            "type": "integer"
           },
-          "details": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Details"
+          "first_invalid_sequence": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Invalid Sequence"
+          },
+          "head_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Hash"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
           }
         },
+        "required": [
+          "valid",
+          "event_count"
+        ],
+        "title": "AuditVerification",
+        "type": "object"
+      },
+      "DriftMetric": {
         "additionalProperties": false,
-        "type": "object",
+        "properties": {
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DriftStatus"
+          },
+          "threshold_critical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Critical"
+          },
+          "threshold_warning": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Warning"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "DriftMetric",
+        "type": "object"
+      },
+      "DriftReport": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Checksum"
+          },
+          "baseline_version": {
+            "title": "Baseline Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/DriftMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "promotion_blocked": {
+            "title": "Promotion Blocked",
+            "type": "boolean"
+          },
+          "sample_count": {
+            "minimum": 0.0,
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "scope_statement": {
+            "default": "Local window compared with the frozen baseline; not an online statistical claim.",
+            "title": "Scope Statement",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DriftStatus"
+          },
+          "synthetic": {
+            "default": false,
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "window_checksum": {
+            "title": "Window Checksum",
+            "type": "string"
+          },
+          "window_version": {
+            "title": "Window Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline_version",
+          "window_version",
+          "sample_count",
+          "status",
+          "metrics",
+          "window_checksum",
+          "promotion_blocked"
+        ],
+        "title": "DriftReport",
+        "type": "object"
+      },
+      "DriftStatus": {
+        "enum": [
+          "INSUFFICIENT_DATA",
+          "OK",
+          "WARNING",
+          "CRITICAL"
+        ],
+        "title": "DriftStatus",
+        "type": "string"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
         "required": [
           "source",
           "rule_version"
         ],
-        "title": "Evidence"
+        "title": "Evidence",
+        "type": "object"
       },
-      "Finding": {
+      "FeedbackExport": {
+        "additionalProperties": false,
         "properties": {
-          "finding_id": {
-            "type": "string",
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_count": {
+            "minimum": 0.0,
+            "title": "Decision Count",
+            "type": "integer"
+          },
+          "export_id": {
             "format": "uuid",
-            "title": "Finding Id"
+            "title": "Export Id",
+            "type": "string"
           },
-          "scan_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Scan Id"
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
           },
-          "offer_id": {
-            "type": "string",
-            "title": "Offer Id"
+          "idempotent_replay": {
+            "default": false,
+            "title": "Idempotent Replay",
+            "type": "boolean"
           },
-          "kind": {
-            "$ref": "#/components/schemas/FindingKind"
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "export_id",
+          "schema_version",
+          "decision_count",
+          "file_name",
+          "checksum",
+          "created_at"
+        ],
+        "title": "FeedbackExport",
+        "type": "object"
+      },
+      "FeedbackQuality": {
+        "additionalProperties": false,
+        "properties": {
+          "binary_label_count": {
+            "minimum": 0.0,
+            "title": "Binary Label Count",
+            "type": "integer"
+          },
+          "confusion_matrix": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confusion Matrix"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "duplicate_count": {
+            "minimum": 0.0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "minimum_required": {
+            "minimum": 1.0,
+            "title": "Minimum Required",
+            "type": "integer"
+          },
+          "not_duplicate_count": {
+            "minimum": 0.0,
+            "title": "Not Duplicate Count",
+            "type": "integer"
+          },
+          "observed_review_duplicate_rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Review Duplicate Rate"
+          },
+          "queue_precision": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Precision"
+          },
+          "reviewed_task_count": {
+            "minimum": 0.0,
+            "title": "Reviewed Task Count",
+            "type": "integer"
           },
           "status": {
-            "$ref": "#/components/schemas/FindingStatus",
-            "default": "OPEN"
+            "$ref": "#/components/schemas/DriftStatus"
           },
-          "message": {
-            "type": "string",
-            "title": "Message"
+          "total_task_count": {
+            "minimum": 0.0,
+            "title": "Total Task Count",
+            "type": "integer"
+          },
+          "unsure_count": {
+            "minimum": 0.0,
+            "title": "Unsure Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "total_task_count",
+          "reviewed_task_count",
+          "binary_label_count",
+          "unsure_count",
+          "duplicate_count",
+          "not_duplicate_count",
+          "minimum_required"
+        ],
+        "title": "FeedbackQuality",
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "evidence": {
             "$ref": "#/components/schemas/Evidence"
           },
+          "finding_id": {
+            "format": "uuid",
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "offer_id": {
+            "title": "Offer Id",
+            "type": "string"
+          },
           "resolved_by_patch_id": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "format": "uuid",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -491,14 +433,16 @@
             ],
             "title": "Resolved By Patch Id"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          "scan_id": {
+            "format": "uuid",
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FindingStatus",
+            "default": "OPEN"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "scan_id",
           "offer_id",
@@ -506,10 +450,10 @@
           "message",
           "evidence"
         ],
-        "title": "Finding"
+        "title": "Finding",
+        "type": "object"
       },
       "FindingKind": {
-        "type": "string",
         "enum": [
           "duplicate_review",
           "missing_brand",
@@ -518,15 +462,16 @@
           "invalid_availability",
           "unsupported_attribute"
         ],
-        "title": "FindingKind"
+        "title": "FindingKind",
+        "type": "string"
       },
       "FindingStatus": {
-        "type": "string",
         "enum": [
           "OPEN",
           "RESOLVED"
         ],
-        "title": "FindingStatus"
+        "title": "FindingStatus",
+        "type": "string"
       },
       "HTTPValidationError": {
         "properties": {
@@ -534,61 +479,94 @@
             "items": {
               "$ref": "#/components/schemas/ValidationError"
             },
-            "type": "array",
-            "title": "Detail"
+            "title": "Detail",
+            "type": "array"
           }
         },
-        "type": "object",
-        "title": "HTTPValidationError"
+        "title": "HTTPValidationError",
+        "type": "object"
       },
       "MatchDecision": {
-        "type": "string",
         "enum": [
           "review_candidate",
           "insufficient_duplicate_evidence",
           "model_unavailable_or_unsupported"
         ],
-        "title": "MatchDecision"
+        "title": "MatchDecision",
+        "type": "string"
       },
       "MatchResult": {
+        "additionalProperties": false,
         "properties": {
-          "catalog_id": {
-            "type": "string",
-            "title": "Catalog Id"
-          },
-          "score": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Score"
+          "blocking_version": {
+            "title": "Blocking Version",
+            "type": "string"
           },
           "calibration_profile": {
-            "type": "string",
-            "title": "Calibration Profile"
+            "title": "Calibration Profile",
+            "type": "string"
           },
-          "blocking_version": {
-            "type": "string",
-            "title": "Blocking Version"
+          "catalog_id": {
+            "title": "Catalog Id",
+            "type": "string"
           },
-          "matcher_version": {
-            "type": "string",
-            "title": "Matcher Version"
+          "challenger_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenger Score"
           },
-          "threshold_version": {
-            "type": "string",
-            "title": "Threshold Version"
+          "challenger_status": {
+            "default": "not_configured",
+            "title": "Challenger Status",
+            "type": "string"
+          },
+          "challenger_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenger Version"
           },
           "decision": {
             "$ref": "#/components/schemas/MatchDecision"
           },
           "evidence": {
             "additionalProperties": true,
-            "type": "object",
-            "title": "Evidence"
+            "title": "Evidence",
+            "type": "object"
+          },
+          "matcher_version": {
+            "title": "Matcher Version",
+            "type": "string"
+          },
+          "model_disagreement": {
+            "default": false,
+            "title": "Model Disagreement",
+            "type": "boolean"
+          },
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "threshold_version": {
+            "title": "Threshold Version",
+            "type": "string"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "catalog_id",
           "score",
@@ -598,27 +576,15 @@
           "threshold_version",
           "decision"
         ],
-        "title": "MatchResult"
+        "title": "MatchResult",
+        "type": "object"
       },
       "PatchProposal": {
+        "additionalProperties": false,
         "properties": {
-          "patch_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Patch Id"
-          },
-          "finding_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Finding Id"
-          },
-          "offer_id": {
-            "type": "string",
-            "title": "Offer Id"
-          },
-          "field_name": {
-            "type": "string",
-            "title": "Field Name"
+          "after_value": {
+            "title": "After Value",
+            "type": "string"
           },
           "before_value": {
             "anyOf": [
@@ -631,30 +597,42 @@
             ],
             "title": "Before Value"
           },
-          "after_value": {
-            "type": "string",
-            "title": "After Value"
-          },
-          "expected_revision": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Expected Revision"
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "evidence": {
             "$ref": "#/components/schemas/Evidence"
           },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "field_name": {
+            "title": "Field Name",
+            "type": "string"
+          },
+          "finding_id": {
+            "format": "uuid",
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "offer_id": {
+            "title": "Offer Id",
+            "type": "string"
+          },
+          "patch_id": {
+            "format": "uuid",
+            "title": "Patch Id",
+            "type": "string"
+          },
           "status": {
             "$ref": "#/components/schemas/PatchStatus",
             "default": "PROPOSED"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "finding_id",
           "offer_id",
@@ -664,17 +642,21 @@
           "expected_revision",
           "evidence"
         ],
-        "title": "PatchProposal"
+        "title": "PatchProposal",
+        "type": "object"
       },
       "PatchResponse": {
+        "additionalProperties": false,
         "properties": {
-          "patch_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Patch Id"
+          "idempotent_replay": {
+            "default": false,
+            "title": "Idempotent Replay",
+            "type": "boolean"
           },
-          "status": {
-            "$ref": "#/components/schemas/PatchStatus"
+          "patch_id": {
+            "format": "uuid",
+            "title": "Patch Id",
+            "type": "string"
           },
           "product_revision": {
             "anyOf": [
@@ -687,27 +669,23 @@
             ],
             "title": "Product Revision"
           },
-          "idempotent_replay": {
-            "type": "boolean",
-            "title": "Idempotent Replay",
-            "default": false
+          "status": {
+            "$ref": "#/components/schemas/PatchStatus"
           },
           "verification": {
             "additionalProperties": true,
-            "type": "object",
-            "title": "Verification"
+            "title": "Verification",
+            "type": "object"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "patch_id",
           "status"
         ],
-        "title": "PatchResponse"
+        "title": "PatchResponse",
+        "type": "object"
       },
       "PatchStatus": {
-        "type": "string",
         "enum": [
           "PROPOSED",
           "APPROVED",
@@ -716,74 +694,63 @@
           "VERIFICATION_FAILED",
           "ROLLED_BACK"
         ],
-        "title": "PatchStatus"
+        "title": "PatchStatus",
+        "type": "string"
       },
       "Price": {
+        "additionalProperties": false,
         "properties": {
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
           "value": {
             "anyOf": [
               {
                 "type": "number"
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
               }
             ],
             "title": "Value"
-          },
-          "currency": {
-            "type": "string",
-            "maxLength": 3,
-            "minLength": 3,
-            "title": "Currency"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "value",
           "currency"
         ],
-        "title": "Price"
+        "title": "Price",
+        "type": "object"
       },
       "ProductInput": {
+        "additionalProperties": false,
         "properties": {
-          "offer_id": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Offer Id"
+          "additional_attributes": {
+            "additionalProperties": true,
+            "title": "Additional Attributes",
+            "type": "object"
           },
-          "source_product_id": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Source Product Id"
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Title"
-          },
-          "description": {
+          "availability": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 5000
+                "maxLength": 64,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Availability"
           },
           "brand": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 256
+                "maxLength": 256,
+                "type": "string"
               },
               {
                 "type": "null"
@@ -791,17 +758,35 @@
             ],
             "title": "Brand"
           },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "gtin": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 32
+                "maxLength": 32,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Gtin"
+          },
+          "offer_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Offer Id",
+            "type": "string"
           },
           "price": {
             "anyOf": [
@@ -813,83 +798,359 @@
               }
             ]
           },
-          "availability": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Availability"
-          },
-          "additional_attributes": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Additional Attributes"
-          },
           "revision": {
-            "type": "integer",
+            "default": 1,
             "minimum": 1.0,
             "title": "Revision",
-            "default": 1
+            "type": "integer"
+          },
+          "source_product_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Product Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "offer_id",
           "source_product_id",
           "title"
         ],
-        "title": "ProductInput"
+        "title": "ProductInput",
+        "type": "object"
+      },
+      "ReviewDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Actor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "idempotent_replay": {
+            "default": false,
+            "title": "Idempotent Replay",
+            "type": "boolean"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ReviewLabel"
+          },
+          "label_source": {
+            "default": "HUMAN_REVIEW",
+            "title": "Label Source",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "review_task_id": {
+            "format": "uuid",
+            "title": "Review Task Id",
+            "type": "string"
+          },
+          "supersedes_decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Decision Id"
+          }
+        },
+        "required": [
+          "review_task_id",
+          "label",
+          "actor",
+          "reason_code"
+        ],
+        "title": "ReviewDecision",
+        "type": "object"
+      },
+      "ReviewDecisionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/ReviewLabel"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "reason_code"
+        ],
+        "title": "ReviewDecisionRequest",
+        "type": "object"
+      },
+      "ReviewLabel": {
+        "enum": [
+          "DUPLICATE",
+          "NOT_DUPLICATE",
+          "UNSURE"
+        ],
+        "title": "ReviewLabel",
+        "type": "string"
+      },
+      "ReviewTask": {
+        "additionalProperties": false,
+        "properties": {
+          "calibration_profile": {
+            "title": "Calibration Profile",
+            "type": "string"
+          },
+          "catalog_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Catalog Id",
+            "type": "string"
+          },
+          "challenger_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenger Score"
+          },
+          "challenger_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenger Version"
+          },
+          "champion_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Champion Score",
+            "type": "number"
+          },
+          "champion_version": {
+            "title": "Champion Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence": {
+            "additionalProperties": true,
+            "title": "Evidence",
+            "type": "object"
+          },
+          "priority": {
+            "minimum": 0.0,
+            "title": "Priority",
+            "type": "number"
+          },
+          "priority_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Priority Reasons",
+            "type": "array"
+          },
+          "query_offer_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Query Offer Id",
+            "type": "string"
+          },
+          "review_task_id": {
+            "format": "uuid",
+            "title": "Review Task Id",
+            "type": "string"
+          },
+          "scan_id": {
+            "format": "uuid",
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewTaskStatus",
+            "default": "OPEN"
+          }
+        },
+        "required": [
+          "scan_id",
+          "query_offer_id",
+          "catalog_id",
+          "champion_score",
+          "champion_version",
+          "calibration_profile",
+          "priority",
+          "priority_reasons",
+          "evidence"
+        ],
+        "title": "ReviewTask",
+        "type": "object"
+      },
+      "ReviewTaskPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewTask"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ReviewTaskPage",
+        "type": "object"
+      },
+      "ReviewTaskStatus": {
+        "enum": [
+          "OPEN",
+          "DECIDED",
+          "SKIPPED"
+        ],
+        "title": "ReviewTaskStatus",
+        "type": "string"
       },
       "ScanRequest": {
+        "additionalProperties": false,
         "properties": {
+          "calibration_profile": {
+            "default": "match_prevalence_10pct_v1",
+            "title": "Calibration Profile",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
           "products": {
             "items": {
               "$ref": "#/components/schemas/ProductInput"
             },
-            "type": "array",
             "maxItems": 100,
             "minItems": 1,
-            "title": "Products"
-          },
-          "dry_run": {
-            "type": "boolean",
-            "title": "Dry Run",
-            "default": true
-          },
-          "calibration_profile": {
-            "type": "string",
-            "title": "Calibration Profile",
-            "default": "match_prevalence_10pct_v1"
+            "title": "Products",
+            "type": "array"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "products"
         ],
-        "title": "ScanRequest"
+        "title": "ScanRequest",
+        "type": "object"
       },
       "ScanResult": {
+        "additionalProperties": false,
         "properties": {
-          "scan_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Scan Id"
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
-          "status": {
-            "type": "string",
-            "title": "Status",
-            "default": "completed"
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "matches": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/MatchResult"
+              },
+              "type": "array"
+            },
+            "title": "Matches",
+            "type": "object"
           },
           "model_available": {
-            "type": "boolean",
-            "title": "Model Available"
+            "title": "Model Available",
+            "type": "boolean"
           },
           "model_status_reason": {
             "anyOf": [
@@ -902,52 +1163,46 @@
             ],
             "title": "Model Status Reason"
           },
-          "ruleset_version": {
-            "type": "string",
-            "title": "Ruleset Version"
-          },
-          "findings": {
-            "items": {
-              "$ref": "#/components/schemas/Finding"
-            },
-            "type": "array",
-            "title": "Findings"
-          },
-          "matches": {
-            "additionalProperties": {
-              "items": {
-                "$ref": "#/components/schemas/MatchResult"
-              },
-              "type": "array"
-            },
-            "type": "object",
-            "title": "Matches"
-          },
           "patches": {
             "items": {
               "$ref": "#/components/schemas/PatchProposal"
             },
-            "type": "array",
-            "title": "Patches"
+            "title": "Patches",
+            "type": "array"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          "ruleset_version": {
+            "title": "Ruleset Version",
+            "type": "string"
+          },
+          "scan_id": {
+            "format": "uuid",
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "completed",
+            "title": "Status",
+            "type": "string"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "model_available",
           "ruleset_version",
           "findings",
           "matches"
         ],
-        "title": "ScanResult"
+        "title": "ScanResult",
+        "type": "object"
       },
       "ValidationError": {
         "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
           "loc": {
             "items": {
               "anyOf": [
@@ -959,32 +1214,1098 @@
                 }
               ]
             },
-            "type": "array",
-            "title": "Location"
+            "title": "Location",
+            "type": "array"
           },
           "msg": {
-            "type": "string",
-            "title": "Message"
+            "title": "Message",
+            "type": "string"
           },
           "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
+            "title": "Error Type",
+            "type": "string"
           }
         },
-        "type": "object",
         "required": [
           "loc",
           "msg",
           "type"
         ],
-        "title": "ValidationError"
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Single-instance product feed quality reference service. Duplicate findings are review-only; v1 never auto-merges or deletes.",
+    "title": "FeedGuard",
+    "version": "0.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Live Health Live Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Live"
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ready Health Ready Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready"
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "prometheus_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Prometheus Metrics"
+      }
+    },
+    "/v1/model": {
+      "get": {
+        "operationId": "model_info_v1_model_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Model Info V1 Model Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Model Info",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v1/patches/{patch_id}/apply": {
+      "post": {
+        "operationId": "apply_patch_v1_patches__patch_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Patch",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v1/patches/{patch_id}/approve": {
+      "post": {
+        "operationId": "approve_patch_v1_patches__patch_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Patch",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v1/patches/{patch_id}/rollback": {
+      "post": {
+        "operationId": "rollback_patch_v1_patches__patch_id__rollback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rollback Patch",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v1/scans": {
+      "post": {
+        "operationId": "create_scan_v1_scans_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Scan",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v1/scans/{scan_id}": {
+      "get": {
+        "operationId": "get_scan_v1_scans__scan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Scan",
+        "tags": [
+          "v1 compatibility"
+        ]
+      }
+    },
+    "/v2/audit/verify": {
+      "get": {
+        "operationId": "verify_audit_v2_audit_verify_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditVerification"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Audit",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/feedback/exports": {
+      "post": {
+        "operationId": "create_feedback_export_v2_feedback_exports_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Feedback Export",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/feedback/exports/{export_id}": {
+      "get": {
+        "operationId": "get_feedback_export_v2_feedback_exports__export_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Feedback Export",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/feedback/quality": {
+      "get": {
+        "operationId": "feedback_quality_v2_feedback_quality_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackQuality"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Feedback Quality",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/monitoring/drift": {
+      "get": {
+        "operationId": "monitoring_drift_v2_monitoring_drift_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriftReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Monitoring Drift",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/releases/current": {
+      "get": {
+        "operationId": "current_release_v2_releases_current_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Current Release V2 Releases Current Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Current Release",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/reviews": {
+      "get": {
+        "operationId": "list_reviews_v2_reviews_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReviewTaskStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReviewLabel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTaskPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Reviews",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/reviews/{review_task_id}": {
+      "get": {
+        "operationId": "get_review_v2_reviews__review_task_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTask"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Review",
+        "tags": [
+          "v2 additions"
+        ]
+      }
+    },
+    "/v2/reviews/{review_task_id}/decisions": {
+      "get": {
+        "operationId": "list_review_decisions_v2_reviews__review_task_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewDecision"
+                  },
+                  "title": "Response List Review Decisions V2 Reviews  Review Task Id  Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Review Decisions",
+        "tags": [
+          "v2 additions"
+        ]
+      },
+      "post": {
+        "operationId": "decide_review_v2_reviews__review_task_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDecision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Review",
+        "tags": [
+          "v2 additions"
+        ]
       }
     }
   }
